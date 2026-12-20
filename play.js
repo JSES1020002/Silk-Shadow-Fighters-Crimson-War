@@ -11,6 +11,9 @@ const startButton = document.getElementById('startButton');
 const dodgeBar = document.getElementById('dodgeBar');
 const dodgeText = document.getElementById('dodgeText');
 const dodgeCd = document.getElementById('dodgeCd');
+const specialBar = document.getElementById('specialBar');
+const specialText = document.getElementById('specialText');
+const specialCd = document.getElementById('specialCd');
 
 const keys = {};
 let running = false;
@@ -172,6 +175,7 @@ function update(dt) {
   if(boss) enemyHealthBar.style.width=(boss.health/boss.maxHealth*100)+'%';
   else enemyHealthBar.style.width='0%';
   playerHealthBar.style.width=(player.health/player.maxHealth*100)+'%';
+  player.energy=Math.min(100,player.energy+dt*1.8);
   const dodgeMax=.48;
   const dodgeRatio=player.dodgeCooldown<=0?1:1-Math.min(1,player.dodgeCooldown/dodgeMax);
   if(dodgeBar) dodgeBar.style.width=(dodgeRatio*100)+'%';
@@ -184,6 +188,12 @@ function update(dt) {
     dodgeCd.classList.toggle('ready',player.dodge<=0&&player.dodgeCooldown<=0);
     dodgeCd.classList.toggle('charging',player.dodgeCooldown>0);
   }
+  if(specialBar) specialBar.style.width=(player.energy)+'%';
+  if(specialText){
+    if(player.energy>=60) specialText.textContent=`必殺就緒 ${Math.floor(player.energy)} / 100`;
+    else specialText.textContent=`能量不足 ${Math.floor(player.energy)} / 60`;
+  }
+  if(specialCd) specialCd.classList.toggle('ready',player.energy>=60);
 
   comboTimer-=dt;
   if(comboTimer<=0){combo=0;comboEl.style.opacity=0;}
