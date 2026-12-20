@@ -22,8 +22,9 @@ let attackPhase = 0;
 let attackTime = 0;
 let attackDuration = 0.28;
 let lightCombo = 0;
+let perfectDodgeTextTime = 0;
 
-const player = { x:170,y:520,w:52,h:108,vx:0,vy:0,facing:1,health:100,maxHealth:100,energy:100,attack:0,attackCooldown:0,dodge:0,hit:0,special:0,ground:false };
+const player = { x:170,y:520,w:52,h:108,vx:0,vy:0,facing:1,health:100,maxHealth:100,energy:100,attack:0,attackCooldown:0,dodge:0,dodgeCooldown:0,perfectDodge:false,hit:0,special:0,ground:false };
 const enemies = [
   {x:620,y:530,w:60,h:98,health:90,maxHealth:90,name:'森林蛛兵',vx:0,hit:0,attack:0,active:true},
   {x:920,y:530,w:56,h:92,health:70,maxHealth:70,name:'絲縛幼獸',vx:0,hit:0,attack:0,active:true},
@@ -108,8 +109,10 @@ function update(dt) {
     player.attack=.42; attackKind='heavy'; attackDuration=.42; attackTime=.42; attackPhase=0; player.attackCooldown=.64;
     const target=nearestEnemy();     if(target && Math.abs(target.x-player.x)<260) damageEnemy(target,24);
   }
-  if (keys.l && player.dodge<=0) {
+  if (keys.l && player.dodge<=0 && player.dodgeCooldown<=0) {
     player.dodge=.36;
+    player.dodgeCooldown=.48;
+    player.perfectDodge=false;
     afterimages.push({x:player.x,y:player.y,life:.32,kind:'dodge'});
   }
   if (keys.u && player.energy>=25 && player.special<=0) {
@@ -129,7 +132,7 @@ function update(dt) {
   if(player.special>0 && Math.random()<.18){
     afterimages.push({x:player.x-(player.facing*(12+Math.random()*20)),y:player.y,life:.26,kind:attackKind});
   }
-  player.dodge=Math.max(0,player.dodge-dt);player.special=Math.max(0,player.special-dt);player.hit=Math.max(0,player.hit-dt);
+  player.dodge=Math.max(0,player.dodge-dt);player.dodgeCooldown=Math.max(0,player.dodgeCooldown-dt);player.special=Math.max(0,player.special-dt);player.hit=Math.max(0,player.hit-dt);
   if(player.dodge>0) player.vx=player.facing*520;
   player.vy += 1350*dt;
   player.x += player.vx*dt; player.y += player.vy*dt;
@@ -144,8 +147,21 @@ function update(dt) {
     enemy.vx*=.94;enemy.x+=enemy.vx*dt;
     if(Math.abs(dx)<105 && enemy.attack<=0){
       enemy.attack=enemy.boss?1.4:1.8;
-      player.health=Math.max(0,player.health-(enemy.boss?18:10));
-      player.hit=.22; shake=10;
+      if(player.dodge>0){
+        if(player.dodge>.24 && !player.perfectDodge){
+          player.perfectDodge=true;
+          player.energy=Math.min(100,player.energy+10);
+          combo++;
+          comboTimer=1.8;
+          perfectDodgeTextTime=.7;
+          updateComboDisplay();
+          particles.push({x:player.x+26,y:player.y-60,vx:0,vy:-60,life:.55,color:'#ffd6dc',size:5});
+        }
+        player.hit=0;
+      }else{
+        player.health=Math.max(0,player.health-(enemy.boss?18:10));
+        player.hit=.22; shake=10;
+      }
     }
   }
   enemyName.textContent=nearestEnemy()?.name || '區域已清';
@@ -156,6 +172,7 @@ function update(dt) {
 
   comboTimer-=dt;
   if(comboTimer<=0){combo=0;comboEl.style.opacity=0;}
+  perfectDodgeTextTime=Math.max(0,perfectDodgeTextTime-dt);
   shake*=.86;
 
   if(player.health<=0) showEnd(false);
@@ -186,6 +203,18 @@ function draw(){
   drawAfterimages();
   drawEnemies();
   drawPlayer();
+  if(perfectDodgeTextTime>0){
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,perfectDodgeTextTime*2);
+    ctx.fillStyle='#f7d6dc';
+    ctx.strokeStyle='#a93243';
+    ctx.lineWidth=5;
+    ctx.font='700 30px Cinzel, Georgia, serif';
+    ctx.textAlign='center';
+    ctx.strokeText('PERFECT DODGE',player.x+26,player.y-150);
+    ctx.fillText('PERFECT DODGE',player.x+26,player.y-150);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
