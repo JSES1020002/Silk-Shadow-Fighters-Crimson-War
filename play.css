@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#09070a; color:#eee4df; font-family:"Microsoft JhengHei",serif; }
+canvas { width:100vw; height:100vh; display:block; background:#120d12; }
+.hud { position:fixed; inset:22px 28px auto; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
+.brand { color:#cbbec0; font-size:14px; letter-spacing:.12em; }
+.brand b { display:block;color:#ec5a69;font-size:10px;margin-top:4px; }
+.health,.boss { width:min(280px,24vw); }
+.health span,.boss span { display:block;margin-bottom:7px;font-size:12px;color:#e3d4d1; }
+.health i,.boss i { display:block;height:8px;background:#33262b;border:1px solid rgba(255,255,255,.12); }
+.health i b,.boss i b { display:block;height:100%;background:linear-gradient(90deg,#9b2637,#ef5b69); }
+.boss { margin-left:auto;text-align:right; }.boss i b { float:right;background:linear-gradient(90deg,#7a1c29,#c84251); }
+.combo { position:fixed; left:50%; top:15%; transform:translateX(-50%); font:700 30px Cinzel,serif; color:#fff3ed; text-align:center; text-shadow:0 4px 18px #8d2634; opacity:0; transition:.15s; }
+.controls { position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;border:1px solid rgba(255,255,255,.08);background:rgba(10,7,10,.72);font-size:11px;color:#afa1a3;white-space:nowrap; }
+.overlay { position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(45,16,24,.86),rgba(7,5,8,.96));z-index:5;transition:.35s; }
+.overlay.hidden { opacity:0;pointer-events:none; }
+.card { width:min(420px,calc(100vw - 40px));text-align:center;border:1px solid rgba(239,74,93,.35);padding:52px 32px;background:rgba(18,10,16,.9);box-shadow:0 30px 100px #000; }
+.card p { color:#bb4654;letter-spacing:.24em;font-size:11px; }.card h1{font-size:42px;margin:12px 0 30px;}
+.card button { width:220px;height:54px;border:0;background:#b93243;color:white;font:700 16px serif;cursor:pointer; }.card a{display:block;margin-top:18px;color:#9d8d90;font-size:12px;}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>緋刃・絲影試煉</title>
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+  <canvas id="game" width="1280" height="720" aria-label="絲影鬥士遊戲畫面"></canvas>
+  <div class="hud">
+    <div class="brand">絲影鬥士 <b>緋刃試煉</b></div>
+    <div class="health"><span>緋刃</span><i><b id="playerHealth"></b></i></div>
+    <div class="boss"><span id="enemyName">森林守衛</span><i><b id="enemyHealth"></b></i></div>
+  </div>
+  <div class="combo" id="combo"></div>
+  <div class="controls">A/D 移動　W 跳躍　J 普攻　K 重攻　L 閃避　U 絲線突進　I 必殺</div>
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <p id="overlayEyebrow">絲影鬥士</p>
+      <h1 id="overlayTitle">緋紅試煉</h1>
+      <button id="startButton">開始戰鬥</button>
+      <a href="index.html">返回官網</a>
+    </div>
+  </div>
+  <script src="play.js"></script>
+</body>
+</html>

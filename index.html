@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170d16">
+  <title>絲影鬥士：緋紅之戰</title>
+  <meta name="description" content="絲影鬥士：緋紅之戰 - 一款融合昆蟲奇幻世界與高速格鬥連段的橫向動作遊戲。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="nav" id="top">
+    <a class="brand" href="#top" aria-label="返回頂部">
+      <span class="brand-mark">絲</span>
+      <span><b>絲影鬥士</b><small>緋紅之戰</small></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a href="#world">世界觀</a>
+      <a href="#fighters">角色</a>
+      <a href="#levels">關卡</a>
+      <a href="#combat">戰鬥</a>
+    </nav>
+    <a class="nav-cta" href="play.html">直接遊玩</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">單人橫向動作格鬥冒險</p>
+        <h1>絲線已腐化。<br><em>刃，仍然鮮紅。</em></h1>
+        <p class="lede">踏入古老的昆蟲王國，以高速連段、完美閃避與絲線突進，斬斷緋紅之王的永生夢想。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="play.html"><span>立即遊玩</span><b>→</b></a>
+          <a class="button ghost" href="#combat">探索戰鬥系統</a>
+        </div>
+        <dl class="stat-row">
+          <div><dt>4</dt><dd>大型區域</dd></div>
+          <div><dt>60</dt><dd>幀高速戰鬥</dd></div>
+          <div><dt>∞</dt><dd>連段可能</dd></div>
+        </dl>
+      </div>
+      <div class="hero-art" aria-label="緋刃角色視覺概念">
+        <div class="moon"></div>
+        <div class="silk silk-a"></div>
+        <div class="silk silk-b"></div>
+        <div class="silk silk-c"></div>
+        <div class="fighter">
+          <div class="blade"></div>
+          <div class="cloak"></div>
+          <div class="head"><span></span></div>
+          <div class="torso"></div>
+          <div class="arm"></div>
+          <div class="leg leg-a"></div>
+          <div class="leg leg-b"></div>
+        </div>
+        <p class="character-name">緋刃 <span>CRIMSON BLADE</span></p>
+      </div>
+    </section>
+
+    <section class="world" id="world">
+      <div class="section-heading">
+        <p class="eyebrow">WORLD</p>
+        <h2>絲境王國正在腐化</h2>
+      </div>
+      <div class="world-grid">
+        <article class="world-card forest">
+          <span>01</span>
+          <div><p>寂靜森林</p><h3>被遺忘的根脈</h3></div>
+        </article>
+        <article class="world-card cavern">
+          <span>02</span>
+          <div><p>幽暗洞窟</p><h3>深淵低語</h3></div>
+        </article>
+        <article class="world-card city">
+          <span>03</span>
+          <div><p>失落王城</p><h3>哥德靈域</h3></div>
+        </article>
+        <article class="world-card abyss">
+          <span>04</span>
+          <div><p>緋紅深淵</p><h3>王座之下</h3></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="fighter-section" id="fighters">
+      <div class="fighter-portrait">
+        <div class="portrait-wings"></div>
+        <div class="portrait-figure"><div class="portrait-head"></div><div class="portrait-body"></div></div>
+      </div>
+      <div class="fighter-copy">
+        <p class="eyebrow">THE CRIMSON BLADE</p>
+        <h2>速度，是你最鋒利的武器</h2>
+        <p>緋刃能操控古老絲線，在空中改變軌跡、束縛敵人，並於一瞬間貫穿整片戰場。</p>
+        <div class="trait-list">
+          <div><b>高速連擊</b><span>連續三段普通攻擊與空中追擊</span></div>
+          <div><b>絲線突進</b><span>穿越敵群並即時進入取消窗口</span></div>
+          <div><b>完美閃避</b><span>成功閃避後獲得短暫反擊機會</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="combat" id="combat">
+      <div class="section-heading centered">
+        <p class="eyebrow">COMBAT</p>
+        <h2>掌握節奏。主宰戰場。</h2>
+      </div>
+      <div class="combat-grid">
+        <article>
+          <span class="combat-number">01</span>
+          <div class="key">J</div>
+          <h3>普通連擊</h3>
+          <p>流暢銜接三段攻擊，累積傷害與 COMBO 評價。</p>
+        </article>
+        <article>
+          <span class="combat-number">02</span>
+          <div class="key">L</div>
+          <h3>完美閃避</h3>
+          <p>預判敵人的攻擊時機，轉入短暫反擊窗口。</p>
+        </article>
+        <article>
+          <span class="combat-number">03</span>
+          <div class="key silk">U</div>
+          <h3>絲線突進</h3>
+          <p>消耗絲線能量穿越戰場，束縛並重創敵人。</p>
+        </article>
+        <article>
+          <span class="combat-number">04</span>
+          <div class="key red">I</div>
+          <h3>終焉穿刺</h3>
+          <p>蓄力後發動必殺技，橫掃強敵與 BOSS。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="levels" id="levels">
+      <div class="level-copy">
+        <p class="eyebrow">THE JOURNEY</p>
+        <h2>每一關都是一次進化</h2>
+        <p>觀察敵人、學習招式、改良連段。從寂靜森林走向緋紅王座，揭開緋紅之王的真正目的。</p>
+        <a class="text-link" href="#download">查看完整冒險 <span>→</span></a>
+      </div>
+      <div class="boss-card">
+        <div class="boss-runes">王</div>
+        <div class="boss-copy"><small>FINAL BOSS</small><h3>緋紅之王</h3><p>絲線操控者</p></div>
+      </div>
+    </section>
+
+    <section class="download" id="download">
+      <div>
+        <p class="eyebrow">READY TO HUNT</p>
+        <h2>準備斬斷黑暗。</h2>
+      </div>
+      <a class="button primary large" href="../SilkShadowFighters/Builds/Windows/SilkShadowFighters.exe" download>
+        <span>下載 Windows 版本</span><b>↓</b>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#top"><span class="brand-mark">絲</span><span><b>絲影鬥士</b><small>緋紅之戰</small></span></a>
+    <p>© 2026 CRIMSON SILK PROJECT</p>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
