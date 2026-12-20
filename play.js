@@ -189,9 +189,29 @@ function draw(){
   ctx.restore();
 }
 
+function drawSilhouetteForest(time){
+  ctx.save();
+  ctx.fillStyle='rgba(8,7,10,.72)';
+  for(let i=-1;i<16;i++){
+    const x=i*105-Math.sin(time*.04)*12;
+    const height=170+(i*47%90);
+    ctx.beginPath();
+    ctx.moveTo(x-8,610);ctx.quadraticCurveTo(x-18,610-height*.4,x-6,610-height);
+    ctx.quadraticCurveTo(x+10,610-height*.7,x+22,610);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(89,45,57,.16)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x+4,610-height*.72);
+    ctx.quadraticCurveTo(x-35,610-height*.48,x-62,610-height*.30);
+    ctx.moveTo(x+5,610-height*.58);ctx.quadraticCurveTo(x+48,610-height*.45,x+70,610-height*.62);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawWorld(){
   const time=performance.now()/1000;
   const moonX=915+Math.sin(time*.08)*18;
+  const parallax=Math.sin(time*.025)*18;
   const glow=ctx.createRadialGradient(moonX,232,40,moonX,232,280);
   glow.addColorStop(0,'rgba(204,72,86,.19)');
   glow.addColorStop(.55,'rgba(110,36,54,.09)');
@@ -201,6 +221,18 @@ function drawWorld(){
   ctx.beginPath();ctx.arc(moonX,232,150,0,Math.PI*2);ctx.stroke();
   ctx.strokeStyle='rgba(223,177,171,.08)';
   ctx.beginPath();ctx.arc(moonX,232,118,0,Math.PI*2);ctx.stroke();
+
+  ctx.fillStyle='rgba(222,185,178,.14)';
+  for(let i=0;i<30;i++){
+    const x=(i*137+31)%1280;
+    const y=35+(i*83)%430;
+    const pulse=.35+Math.sin(time*1.2+i)*.25;
+    ctx.globalAlpha=Math.max(.05,pulse);
+    ctx.fillRect(x+parallax*.15,y,1.4,1.4);
+  }
+  ctx.globalAlpha=1;
+
+  drawSilhouetteForest(time);
 
   ctx.fillStyle='#100c12';
   ctx.beginPath();ctx.moveTo(0,440);ctx.quadraticCurveTo(160,370,320,430);ctx.quadraticCurveTo(520,330,700,420);ctx.quadraticCurveTo(930,330,1280,430);ctx.lineTo(1280,610);ctx.lineTo(0,610);ctx.fill();
@@ -236,6 +268,12 @@ function drawEnemies(){
   for(const enemy of enemies){
     if(!enemy.active)continue;
     ctx.save();ctx.translate(enemy.x+enemy.w/2,enemy.y);ctx.scale(enemy.vx<0?-1:1,1);
+    const breathe=1+Math.sin(performance.now()/520+enemy.x)*.018;
+    ctx.scale(breathe,breathe);
+    if(enemy.attack>0){
+      ctx.strokeStyle='rgba(246,134,145,.72)';ctx.lineWidth=enemy.boss?9:5;
+      ctx.beginPath();ctx.arc(0,-enemy.h*.48,enemy.boss?80:48,-1.6,-.1);ctx.stroke();
+    }
     if(enemy.boss){
       ctx.save();ctx.translate(0,-enemy.h*.45);ctx.rotate(Math.sin(performance.now()/700)*.03);
       ctx.strokeStyle='rgba(205,91,105,.18)';ctx.lineWidth=4;
@@ -257,6 +295,20 @@ function drawEnemies(){
     ctx.fillRect(-enemy.w*.27,-enemy.h*.68,enemy.w*.12,enemy.h*.025);
     ctx.strokeStyle='#c8a5ae';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(-enemy.w*.3,-enemy.h*.18);ctx.lineTo(-enemy.w*.7,4);ctx.moveTo(enemy.w*.3,-enemy.h*.18);ctx.lineTo(enemy.w*.7,4);ctx.stroke();
+    ctx.strokeStyle='rgba(197,157,166,.5)';ctx.lineWidth=1;
+    for(let leg=-1;leg<=1;leg+=2){
+      ctx.beginPath();
+      ctx.moveTo(leg*enemy.w*.18,-enemy.h*.24);
+      ctx.quadraticCurveTo(leg*enemy.w*.48,-enemy.h*.18,leg*enemy.w*.68,enemy.h*.02);
+      ctx.stroke();
+    }
+    if(enemy.boss){
+      ctx.strokeStyle='rgba(210,86,100,.8)';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(-enemy.w*.28,-enemy.h*.78);ctx.quadraticCurveTo(-enemy.w*.9,-enemy.h*1.12,-enemy.w*.72,-enemy.h*.46);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(enemy.w*.28,-enemy.h*.78);ctx.quadraticCurveTo(enemy.w*.9,-enemy.h*1.12,enemy.w*.72,-enemy.h*.46);ctx.stroke();
+      ctx.fillStyle='rgba(239,74,93,.75)';
+      ctx.beginPath();ctx.arc(-enemy.w*.22,-enemy.h*.68,4,0,Math.PI*2);ctx.arc(enemy.w*.22,-enemy.h*.68,4,0,Math.PI*2);ctx.fill();
+    }
     ctx.restore();
   }
 }
@@ -281,7 +333,8 @@ function drawAfterimages(){
 function drawPlayer(){
   drawAfterimages();
   ctx.save();
-  ctx.translate(player.x+player.w/2,player.y);ctx.scale(player.facing,1);
+  const idleBob=player.ground&&player.attack<=0&&player.special<=0&&player.dodge<=0?Math.sin(performance.now()/520)*2:0;
+  ctx.translate(player.x+player.w/2,player.y+idleBob);ctx.scale(player.facing,1);
   let pose={torso:0,bodyLean:0,head:0,frontArm:-.2,backArm:.45,frontLeg:-.05,backLeg:.08,cloak:0};
 
   if(player.dodge>0){
