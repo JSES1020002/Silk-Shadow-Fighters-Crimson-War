@@ -8,6 +8,9 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlayTitle');
 const overlayEyebrow = document.getElementById('overlayEyebrow');
 const startButton = document.getElementById('startButton');
+const dodgeBar = document.getElementById('dodgeBar');
+const dodgeText = document.getElementById('dodgeText');
+const dodgeCd = document.getElementById('dodgeCd');
 
 const keys = {};
 let running = false;
@@ -169,6 +172,18 @@ function update(dt) {
   if(boss) enemyHealthBar.style.width=(boss.health/boss.maxHealth*100)+'%';
   else enemyHealthBar.style.width='0%';
   playerHealthBar.style.width=(player.health/player.maxHealth*100)+'%';
+  const dodgeMax=.48;
+  const dodgeRatio=player.dodgeCooldown<=0?1:1-Math.min(1,player.dodgeCooldown/dodgeMax);
+  if(dodgeBar) dodgeBar.style.width=(dodgeRatio*100)+'%';
+  if(dodgeText){
+    if(player.dodge>0) dodgeText.textContent='無敵閃避中';
+    else if(player.dodgeCooldown>0) dodgeText.textContent=`冷卻 ${(player.dodgeCooldown).toFixed(2)} 秒`;
+    else dodgeText.textContent='閃避就緒';
+  }
+  if(dodgeCd){
+    dodgeCd.classList.toggle('ready',player.dodge<=0&&player.dodgeCooldown<=0);
+    dodgeCd.classList.toggle('charging',player.dodgeCooldown>0);
+  }
 
   comboTimer-=dt;
   if(comboTimer<=0){combo=0;comboEl.style.opacity=0;}

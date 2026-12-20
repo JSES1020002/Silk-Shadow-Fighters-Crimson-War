@@ -10,6 +10,22 @@ canvas { width:100vw; height:100vh; display:block; background:#120d12; }
 .health i b,.boss i b { display:block;height:100%;background:linear-gradient(90deg,#9b2637,#ef5b69); }
 .boss { margin-left:auto;text-align:right; }.boss i b { float:right;background:linear-gradient(90deg,#7a1c29,#c84251); }
 .combo { position:fixed; left:50%; top:15%; transform:translateX(-50%); font:700 30px Cinzel,serif; color:#fff3ed; text-align:center; text-shadow:0 4px 18px #8d2634; opacity:0; transition:.15s; }
+.dodge-cd {
+  position: fixed; right: 28px; bottom: 52px; width: 210px;
+  display: grid; grid-template-columns: 38px 1fr; gap: 8px 10px; align-items: center;
+  color: #d8c9ca; pointer-events: none;
+}
+.dodge-cd>span {
+  grid-row: 1 / 3; width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(240,196,201,.55);border-radius:50%;
+  font-family:Cinzel,serif;font-size:16px;background:rgba(16,10,14,.72);
+  box-shadow:0 0 18px rgba(211,91,106,.12);
+}
+.dodge-cd>div { height:5px;background:#33242a;overflow:hidden; }
+.dodge-cd>div>b { display:block;height:100%;width:100%;background:linear-gradient(90deg,#9b3040,#ef6875); }
+.dodge-cd small { font-size:11px;color:#a8979b;letter-spacing:.08em; }
+.dodge-cd.ready>span { color:#ffe4e7;border-color:#e36a78;box-shadow:0 0 22px rgba(239,74,93,.32); }
+.dodge-cd.charging>span { color:#806a70;border-color:#806a70;box-shadow:none; }
 .controls { position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;border:1px solid rgba(255,255,255,.08);background:rgba(10,7,10,.72);font-size:11px;color:#afa1a3;white-space:nowrap; }
 .overlay { position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(45,16,24,.86),rgba(7,5,8,.96));z-index:5;transition:.35s; }
 .overlay.hidden { opacity:0;pointer-events:none; }
