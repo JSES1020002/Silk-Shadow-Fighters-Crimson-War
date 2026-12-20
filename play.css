@@ -4,6 +4,12 @@ canvas { width:100vw; height:100vh; display:block; background:#120d12; }
 .hud { position:fixed; inset:22px 28px auto; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
 .brand { color:#cbbec0; font-size:14px; letter-spacing:.12em; }
 .brand b { display:block;color:#ec5a69;font-size:10px;margin-top:4px; }
+.stage-status { position:fixed;top:20px;left:50%;transform:translateX(-50%);width:min(380px,34vw);text-align:center;pointer-events:none;text-shadow:0 2px 12px #080609; }
+.stage-status strong,.stage-status span,.stage-status b { display:block; }
+.stage-status strong { color:#f0b5b9;font-size:13px;letter-spacing:.14em; }
+.stage-status span { margin-top:5px;color:#c5b6b9;font-size:11px; }
+.stage-status b { margin-top:4px;color:#e77984;font-size:10px;font-weight:400; }
+.game-message { position:fixed;left:50%;bottom:64px;transform:translateX(-50%);color:#ffe0e1;font-size:14px;letter-spacing:.08em;text-shadow:0 2px 12px #000;pointer-events:none;text-align:center;opacity:0;transition:opacity .15s; }
 .health,.boss { width:min(280px,24vw); }
 .health span,.boss span { display:block;margin-bottom:7px;font-size:12px;color:#e3d4d1; }
 .health i,.boss i { display:block;height:8px;background:#33262b;border:1px solid rgba(255,255,255,.12); }
@@ -44,6 +50,29 @@ canvas { width:100vw; height:100vh; display:block; background:#120d12; }
 .controls { position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;border:1px solid rgba(255,255,255,.08);background:rgba(10,7,10,.72);font-size:11px;color:#afa1a3;white-space:nowrap; }
 .overlay { position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(45,16,24,.86),rgba(7,5,8,.96));z-index:5;transition:.35s; }
 .overlay.hidden { opacity:0;pointer-events:none; }
-.card { width:min(420px,calc(100vw - 40px));text-align:center;border:1px solid rgba(239,74,93,.35);padding:52px 32px;background:rgba(18,10,16,.9);box-shadow:0 30px 100px #000; }
+.card { width:min(560px,calc(100vw - 40px));text-align:center;border:1px solid rgba(239,74,93,.35);padding:38px 32px;background:rgba(18,10,16,.94);box-shadow:0 30px 100px #000; }
 .card p { color:#bb4654;letter-spacing:.24em;font-size:11px; }.card h1{font-size:42px;margin:12px 0 30px;}
-.card button { width:220px;height:54px;border:0;background:#b93243;color:white;font:700 16px serif;cursor:pointer; }.card a{display:block;margin-top:18px;color:#9d8d90;font-size:12px;}
+.card .card-copy { max-width:390px;margin:0 auto 22px;color:#b9a9ad;letter-spacing:.06em;line-height:1.9; }
+.stage-select { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 20px; }
+.stage-option { min-height:82px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025);color:#e8dadd;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s; }
+.stage-option:hover { border-color:rgba(232,99,113,.65);transform:translateY(-2px); }
+.stage-option.selected { border-color:#d94d5e;background:linear-gradient(120deg,rgba(185,50,67,.24),rgba(255,255,255,.035));box-shadow:inset 3px 0 #d94d5e; }
+.stage-option span,.stage-option strong,.stage-option small { display:block; }
+.stage-option span { color:#c45a67;font:12px Cinzel,serif;letter-spacing:.15em; }
+.stage-option strong { margin-top:5px;font-size:14px;letter-spacing:.08em; }
+.stage-option small { margin-top:4px;color:#9d8d90;font-size:10px;letter-spacing:.08em; }
+.card #startButton { width:220px;height:50px;border:0;background:#b93243;color:white;font:700 16px serif;cursor:pointer; }.card a{display:block;margin-top:16px;color:#9d8d90;font-size:12px;}
+@media (max-width:700px) {
+  .hud { inset:14px 14px auto; }
+  .brand { font-size:11px; }
+  .health,.boss { width:25vw; }
+  .stage-status { top:76px;width:min(380px,90vw); }
+  .controls { max-width:calc(100vw - 20px);white-space:normal;text-align:center;line-height:1.6;bottom:10px; }
+  .game-message { bottom:73px;width:90vw;font-size:12px; }
+  .dodge-cd { right:14px;bottom:58px;transform:scale(.8);transform-origin:bottom right; }
+  .special-cd { right:14px;bottom:108px;transform:scale(.8);transform-origin:bottom right; }
+  .card { padding:30px 20px; }
+  .card h1 { font-size:34px;margin-bottom:20px; }
+  .stage-select { gap:8px; }
+  .stage-option { min-height:74px;padding:10px; }
+}
