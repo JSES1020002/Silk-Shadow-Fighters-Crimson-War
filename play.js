@@ -102,11 +102,11 @@ function update(dt) {
     attackPhase=0;
     player.attackCooldown=attackDuration+.08;
     const target=nearestEnemy();
-    if(target && Math.abs(target.x-player.x)<155) damageEnemy(target,12+lightCombo*3);
+    if(target && Math.abs(target.x-player.x)<210) damageEnemy(target,12+lightCombo*3);
   }
   if (keys.k && player.attackCooldown<=0) {
     player.attack=.42; attackKind='heavy'; attackDuration=.42; attackTime=.42; attackPhase=0; player.attackCooldown=.64;
-    const target=nearestEnemy(); if(target && Math.abs(target.x-player.x)<190) damageEnemy(target,24);
+    const target=nearestEnemy();     if(target && Math.abs(target.x-player.x)<260) damageEnemy(target,24);
   }
   if (keys.l && player.dodge<=0) {
     player.dodge=.36;
@@ -115,7 +115,7 @@ function update(dt) {
   if (keys.u && player.energy>=25 && player.special<=0) {
     player.energy-=25; player.special=.55; player.attack=.32; attackKind='silk'; attackDuration=.32; attackTime=.32; attackPhase=0;
     afterimages.push({x:player.x,y:player.y,life:.38,kind:'silk'});
-    for(const enemy of aliveEnemies()) if(Math.abs(enemy.x-player.x)<260) damageEnemy(enemy,35);
+    for(const enemy of aliveEnemies()) if(Math.abs(enemy.x-player.x)<380) damageEnemy(enemy,35);
   }
   if (keys.i && player.energy>=60) {
     player.energy-=60; player.special=1.1; player.attack=.8; attackKind='special'; attackDuration=.8; attackTime=.8; attackPhase=0; shake=18;
@@ -448,8 +448,9 @@ function drawWeapon(pose){
   ctx.strokeStyle='#211216';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-14,-38);ctx.stroke();
   ctx.rotate(-.35);
   ctx.fillStyle='#e6d0c9';
-  ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-2,-118);ctx.lineTo(5,-132);ctx.lineTo(11,-118);ctx.lineTo(7,-8);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#a63a49';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(7,-118);ctx.quadraticCurveTo(27,-142,38,-110);ctx.stroke();
+  const bladeLength=attackKind==='special'?158:attackKind==='heavy'?142:attackKind==='silk'?150:attackKind==='light3'?134:122;
+  ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-2,-bladeLength*.86);ctx.lineTo(5,-bladeLength);ctx.lineTo(11,-bladeLength*.86);ctx.lineTo(7,-8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#a63a49';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(7,-bladeLength*.86);ctx.quadraticCurveTo(27,-bladeLength*1.04,38,-bladeLength*.78);ctx.stroke();
   ctx.restore();
   if(player.attack>0||player.special>0)drawAnimatedSlash(pose);
 }
@@ -463,6 +464,12 @@ function drawAnimatedSlash(pose){
   if(attackKind==='heavy'){start=-1.75;end=-1.75+2.95*p;radius=145;}
   if(attackKind==='silk'||attackKind.startsWith('light')){start=-1.35;end=-1.35+(attackKind.startsWith('light')?(1.4*p):2.1*p);radius=attackKind.startsWith('light')?(105+Number(attackKind.slice(-1))*18):170;}
   if(attackKind==='special'){start=-1.9;end=-1.9+3.1*p;radius=230;}
+  ctx.save();
+  ctx.globalAlpha=.25;
+  ctx.strokeStyle=attackKind==='special'?'#ff3157':'#d9a3ab';
+  ctx.lineWidth=attackKind==='special'?44:24;
+  ctx.beginPath();ctx.arc(18,0,radius+18,start,end);ctx.stroke();
+  ctx.restore();
   ctx.strokeStyle=attackKind==='special'?'rgba(255,68,92,.92)':attackKind==='silk'?'rgba(220,105,130,.9)':attackKind==='heavy'?'rgba(245,176,168,.9)':'rgba(255,235,224,.92)';
   ctx.lineWidth=attackKind==='special'?22:attackKind==='heavy'?14:attackKind==='light3'?11:7;
   ctx.beginPath();ctx.arc(18,0,radius,start,end);ctx.stroke();
