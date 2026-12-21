@@ -48,6 +48,12 @@ canvas { width:100vw; height:100vh; display:block; background:#120d12; }
 .special-cd small {font-size:11px;color:#a8979b;letter-spacing:.08em;}
 .special-cd.ready>span {color:#fff; border-color:#ff7180; box-shadow:0 0 24px rgba(255,74,95,.55); }
 .controls { position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;border:1px solid rgba(255,255,255,.08);background:rgba(10,7,10,.72);font-size:11px;color:#afa1a3;white-space:nowrap; }
+.audio-controls { position:fixed;left:18px;bottom:62px;z-index:4;display:flex;align-items:center;gap:8px; }
+.music-toggle { padding:9px 12px;border:1px solid rgba(232,223,211,.2);background:rgba(10,7,10,.82);color:#e5d6d5;font:11px "Microsoft JhengHei",serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap; }
+.music-toggle:hover { border-color:#d94d5e;color:#fff; }
+.volume-control { display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid rgba(232,223,211,.16);background:rgba(10,7,10,.78);color:#b9a9ad;font-size:10px; }
+.volume-control input { width:92px;height:4px;accent-color:#db5969;cursor:pointer; }
+.volume-control output { min-width:30px;color:#e5d6d5;text-align:right;font-size:10px; }
 .overlay { position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,rgba(45,16,24,.86),rgba(7,5,8,.96));z-index:5;transition:.35s; }
 .overlay.hidden { opacity:0;pointer-events:none; }
 .card { width:min(560px,calc(100vw - 40px));text-align:center;border:1px solid rgba(239,74,93,.35);padding:38px 32px;background:rgba(18,10,16,.94);box-shadow:0 30px 100px #000; }
@@ -68,6 +74,10 @@ canvas { width:100vw; height:100vh; display:block; background:#120d12; }
   .health,.boss { width:25vw; }
   .stage-status { top:76px;width:min(380px,90vw); }
   .controls { max-width:calc(100vw - 20px);white-space:normal;text-align:center;line-height:1.6;bottom:10px; }
+  .audio-controls { left:12px;bottom:68px;gap:5px; }
+  .music-toggle { padding:8px 9px;font-size:10px; }
+  .volume-control { gap:5px;padding:7px 8px; }
+  .volume-control input { width:62px; }
   .game-message { bottom:73px;width:90vw;font-size:12px; }
   .dodge-cd { right:14px;bottom:58px;transform:scale(.8);transform-origin:bottom right; }
   .special-cd { right:14px;bottom:108px;transform:scale(.8);transform-origin:bottom right; }

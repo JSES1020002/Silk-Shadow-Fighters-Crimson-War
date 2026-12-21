@@ -373,6 +373,7 @@ startButton.addEventListener('click', () => {
   player.health=player.maxHealth;
   player.energy=100;
   loadStage(selectedStageIndex);
+  window.ambientMusic?.start();
   hasPlayed=true;
   running = true;
   overlay.classList.add('hidden');

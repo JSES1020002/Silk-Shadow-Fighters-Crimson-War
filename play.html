@@ -30,7 +30,11 @@
     <div><b id="specialBar"></b></div>
     <small id="specialText">絲線能量 100</small>
   </div>
-  <div class="controls">A/D 移動（鏡頭跟隨）　W 跳躍　S 下落　E 互動　J 普攻　K 重攻　L 閃避　U 絲線突進　I 必殺</div>
+  <div class="audio-controls">
+    <button class="music-toggle" type="button" aria-pressed="true">♫ 音樂：待播放</button>
+    <label class="volume-control"><span>音量</span><input class="music-volume" type="range" min="0" max="100" value="36" aria-label="背景音樂音量"><output class="volume-value">36%</output></label>
+  </div>
+  <div class="controls">A/D 移動（鏡頭跟隨）　W 跳躍　S 下落　E 互動　J 普攻　K 重攻　L 閃避　U 絲線突進　I 必殺　M 音樂</div>
   <div class="overlay" id="overlay">
     <div class="card">
       <p id="overlayEyebrow">絲影鬥士</p>
@@ -51,9 +55,11 @@
         </button>
       </div>
       <button id="startButton">開始第 1 關</button>
+      <a href="modes.html">切換 2D／3D 模式</a>
       <a href="index.html">返回官網</a>
     </div>
   </div>
+  <script src="ambient-audio.js"></script>
   <script src="play.js"></script>
 </body>
 </html>
