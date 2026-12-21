@@ -356,6 +356,16 @@ window.addEventListener('resize',resize);
 resize();
 
 function distanceXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
+function gapBetweenPlatforms(a,b){
+  const gapX=Math.max(0,Math.abs(a.x-b.x)-(a.w+b.w)*.5);
+  const gapZ=Math.max(0,Math.abs(a.z-b.z)-(a.d+b.d)*.5);
+  return Math.hypot(gapX,gapZ);
+}
+function distanceToPlatform(x,z,platform){
+  const gapX=Math.max(0,Math.abs(x-platform.x)-platform.w*.5);
+  const gapZ=Math.max(0,Math.abs(z-platform.z)-platform.d*.5);
+  return Math.hypot(gapX,gapZ);
+}
 function damagePlayer(amount,message='受到攻擊！'){
   if(player.invulnerable>0||!active)return;
   player.health=Math.max(0,player.health-amount);
@@ -402,20 +412,22 @@ function launchEnemySkill(enemy){
   const targetX=player.x+player.vx*travel,targetZ=player.z+player.vz*travel;
   const dx=targetX-enemy.x,dz=targetZ-enemy.z,distance=Math.hypot(dx,dz)||1;
   const skill=enemy.skill;
+  const damageScale=enemy.damageScale||1;
   enemy.attackTimer=.38;
   if(skill==='burrowDash'||skill==='riftLeap'){
     const leap=Math.min(2.4,Math.max(0,distance-1.1));
     enemy.x+=dx/distance*leap;
     enemy.z+=dz/distance*leap;
-    enemy.vy=6.7;enemy.grounded=false;enemy.leapTimer=.45;
+    enemy.vy=8.1;enemy.grounded=false;enemy.leapTimer=.45;
+    enemy.jumpTargetX=targetX;enemy.jumpTargetZ=targetZ;
     enemy.skillEffect=.45;
-    if(distance<3.6)damagePlayer(enemy.boss?18:12,`${enemy.name||stages[stageIndex].boss} 躍擊命中！`);
+    if(distance<3.6)damagePlayer(Math.round((enemy.boss?18:12)*damageScale),`${enemy.name||stages[stageIndex].boss} 躍擊命中！`);
     return;
   }
   if(skill==='rootSlam'||skill==='echoPulse'||skill==='bloodPulse'){
     enemy.skillEffect=.65;
     const radius=skill==='bloodPulse'?5.2:4.7;
-    if(distance<radius&&player.y<.48)damagePlayer(enemy.boss?20:13,`${enemy.name||stages[stageIndex].boss} 的震波命中！`);
+    if(distance<radius&&player.y<.48)damagePlayer(Math.round((enemy.boss?20:13)*damageScale),`${enemy.name||stages[stageIndex].boss} 的震波命中！`);
     return;
   }
   const shots=skill==='bladeFan'?[-.24,0,.24]:[0];
@@ -424,7 +436,7 @@ function launchEnemySkill(enemy){
     enemyProjectiles.push({
       x:enemy.x,y:enemy.y+(enemy.boss?1.5:1),z:enemy.z,
       vx:Math.sin(angle)*speed,vy:0,vz:-Math.cos(angle)*speed,
-      life:2.6,radius:skill==='silkSpit'?.48:.31,damage:enemy.boss?17:10,
+      life:2.6,radius:skill==='silkSpit'?.48:.31,damage:Math.round((enemy.boss?17:10)*damageScale),
       color:skill==='webShot'||skill==='silkSpit'?'#d7c09a':skill==='sealDart'?'#ed879b':'#b99be7',
       skill
     });
@@ -435,33 +447,110 @@ function updateCombatant(enemy,isBoss,dt){
   const previousX=enemy.x,previousZ=enemy.z,previousY=enemy.y;
   const dx=player.x-enemy.x,dz=player.z-enemy.z,distance=Math.hypot(dx,dz)||1;
   const ranged=!isBoss&&rangedSkills.has(enemy.skill);
-  const speed=(isBoss?1.25:1.55)*(1+Math.min(reinforcementWave,.8)*.055);
+  const enraged=isBoss&&enemy.health/enemy.maxHealth<.4;
+  const speed=(isBoss?1.25:1.55)*(1+Math.min(reinforcementWave,5)*.045)*(enraged?1.3:1);
   const reach=isBoss?2.05:1.45;
-  const preferredRange=ranged?4.7:reach*.82;
-  if(distance>preferredRange+.55){
-    enemy.x+=dx/distance*speed*dt;
-    enemy.z+=dz/distance*speed*dt;
-  }else if(ranged&&distance<preferredRange-1){
-    enemy.x-=dx/distance*speed*.72*dt;
-    enemy.z-=dz/distance*speed*.72*dt;
-  }else if(distance<preferredRange+.45){
-    const side=enemy.slot%2===0?1:-1;
-    enemy.x+=(-dz/distance)*side*speed*.4*dt;
-    enemy.z+=(dx/distance)*side*speed*.4*dt;
-  }
   const stage=stages[stageIndex];
+  const allPlatforms=[...platforms,...stage.parkour];
+  const playerPlatform=player.grounded&&player.y>.2?allPlatforms.find(platform=>
+    Math.abs(player.y-platform.top)<.16&&Math.abs(player.x-platform.x)<platform.w*.5+.35&&Math.abs(player.z-platform.z)<platform.d*.5+.35
+  ):null;
+  const currentPlatform=enemy.grounded&&enemy.y>.1?allPlatforms.find(platform=>
+    Math.abs(enemy.y-platform.top)<.16&&Math.abs(enemy.x-platform.x)<platform.w*.5+.35&&Math.abs(enemy.z-platform.z)<platform.d*.5+.35
+  ):null;
+  const samePlatform=Boolean(currentPlatform&&playerPlatform&&Math.abs(currentPlatform.top-playerPlatform.top)<.16);
+  const preferredRange=samePlatform?Math.min(1.9,reach*.95):ranged?4.65+(enemy.slot%2)*.45:reach*.88;
+  let climbTarget=null;
+  if(playerPlatform&&playerPlatform.top>enemy.y+.3){
+    let candidates=stage.parkour.filter(platform=>
+      platform.top>enemy.y+.25&&platform.top<=playerPlatform.top+.1&&platform.top-enemy.y<=1.55&&
+      (!currentPlatform||gapBetweenPlatforms(currentPlatform,platform)<=2.7)
+    );
+    if(!candidates.length){
+      candidates=platforms.filter(platform=>
+        platform.top>enemy.y+.25&&platform.top<=playerPlatform.top+.1&&platform.top-enemy.y<=1.55&&
+        (!currentPlatform||gapBetweenPlatforms(currentPlatform,platform)<=2.7)
+      );
+    }
+    candidates.sort((a,b)=>
+      distanceXZ(a,playerPlatform)+(playerPlatform.top-a.top)*1.6+distanceToPlatform(enemy.x,enemy.z,a)*.2-
+      (distanceXZ(b,playerPlatform)+(playerPlatform.top-b.top)*1.6+distanceToPlatform(enemy.x,enemy.z,b)*.2)
+    );
+    climbTarget=candidates[0]||null;
+  }
+  let moveX=0,moveZ=0;
+  if(!enemy.grounded&&enemy.jumpTargetX!=null&&enemy.jumpTargetZ!=null){
+    const targetDX=enemy.jumpTargetX-enemy.x,targetDZ=enemy.jumpTargetZ-enemy.z;
+    const targetDistance=Math.hypot(targetDX,targetDZ)||1;
+    moveX=targetDX/targetDistance;moveZ=targetDZ/targetDistance;
+  }else if(climbTarget){
+    if(enemy.grounded&&distanceToPlatform(enemy.x,enemy.z,climbTarget)<=2.65){
+      enemy.vy=8.1;enemy.grounded=false;
+      enemy.jumpTargetX=climbTarget.x;enemy.jumpTargetZ=climbTarget.z;
+    }
+    const targetDX=climbTarget.x-enemy.x,targetDZ=climbTarget.z-enemy.z;
+    const targetDistance=Math.hypot(targetDX,targetDZ)||1;
+    moveX=targetDX/targetDistance;moveZ=targetDZ/targetDistance;
+  }else if(ranged){
+    if(distance>preferredRange+.65){
+      moveX=dx/distance;moveZ=dz/distance;
+    }else if(distance<preferredRange-.8){
+      moveX=-dx/distance*.78;moveZ=-dz/distance*.78;
+    }else{
+      const side=enemy.slot%2===0?1:-1;
+      moveX=(-dz/distance)*side*.55;moveZ=(dx/distance)*side*.55;
+    }
+  }else if(distance>preferredRange+.45){
+    moveX=dx/distance;moveZ=dz/distance;
+  }else if(distance<reach*.58){
+    moveX=-dx/distance*.68;moveZ=-dz/distance*.68;
+  }else{
+    const side=enemy.slot%2===0?1:-1;
+    moveX=(-dz/distance)*side*.42;moveZ=(dx/distance)*side*.42;
+  }
+  let separationX=0,separationZ=0;
+  for(const ally of [...enemies,boss]){
+    if(ally===enemy||!ally.active)continue;
+    const awayX=enemy.x-ally.x,awayZ=enemy.z-ally.z;
+    const awayDistance=Math.hypot(awayX,awayZ);
+    if(awayDistance>0&&awayDistance<2.1){
+      const force=(2.1-awayDistance)/2.1;
+      separationX+=awayX/awayDistance*force;
+      separationZ+=awayZ/awayDistance*force;
+    }
+  }
+  moveX+=separationX*1.1;moveZ+=separationZ*1.1;
+  const moveLength=Math.hypot(moveX,moveZ);
+  if(moveLength>1){moveX/=moveLength;moveZ/=moveLength;}
+  const movementSpeed=!enemy.grounded&&enemy.jumpTargetX!=null?Math.max(speed,4.2):speed;
+  enemy.x+=moveX*movementSpeed*dt;
+  enemy.z+=moveZ*movementSpeed*dt;
   const leapBoost=enemy.leapTimer>0?2.45:1;
   enemy.x=previousX+(enemy.x-previousX)*leapBoost;
   enemy.z=previousZ+(enemy.z-previousZ)*leapBoost;
+  if(samePlatform&&enemy.grounded){
+    enemy.x=Math.max(playerPlatform.x-playerPlatform.w*.5+.45,Math.min(playerPlatform.x+playerPlatform.w*.5-.45,enemy.x));
+    enemy.z=Math.max(playerPlatform.z-playerPlatform.d*.5+.45,Math.min(playerPlatform.z+playerPlatform.d*.5-.45,enemy.z));
+  }
+  if(enemy.grounded&&enemy.y>.1){
+    const supported=allPlatforms.some(platform=>
+      Math.abs(enemy.y-platform.top)<.16&&Math.abs(enemy.x-platform.x)<platform.w*.5+.35&&Math.abs(enemy.z-platform.z)<platform.d*.5+.35
+    );
+    if(!supported){enemy.grounded=false;enemy.vy=0;}
+  }
+  const currentDistance=Math.hypot(player.x-enemy.x,player.z-enemy.z)||1;
   enemy.leapTimer=Math.max(0,(enemy.leapTimer||0)-dt);
   if(!enemy.grounded){
     enemy.vy-=19*dt;enemy.y+=enemy.vy*dt;
     let landing=enemy.y<=0?0:null;
-    for(const platform of [...platforms,...stage.parkour]){
+    for(const platform of allPlatforms){
       const within=Math.abs(enemy.x-platform.x)<platform.w*.5+.35&&Math.abs(enemy.z-platform.z)<platform.d*.5+.35;
       if(within&&previousY>=platform.top&&enemy.y<=platform.top&&(landing===null||platform.top>landing))landing=platform.top;
     }
-    if(landing!==null){enemy.y=landing;enemy.vy=0;enemy.grounded=true;}
+    if(landing!==null){
+      enemy.y=landing;enemy.vy=0;enemy.grounded=true;
+      enemy.jumpTargetX=null;enemy.jumpTargetZ=null;
+    }
     if(enemy.y<-.9){
       enemy.x=enemy.homeX??0;enemy.z=enemy.homeZ??-10;enemy.y=0;enemy.vy=0;enemy.grounded=true;
     }
@@ -469,16 +558,16 @@ function updateCombatant(enemy,isBoss,dt){
   enemy.x=Math.max(-14.5,Math.min(14.5,enemy.x));
   enemy.z=Math.max(-14.5,Math.min(12.5,enemy.z));
   enemy.contactCooldown=Math.max(0,enemy.contactCooldown-dt);
-  if(distance<reach&&enemy.contactCooldown<=0){
-    enemy.contactCooldown=isBoss?1.5:1.8;
-    damagePlayer(isBoss?16:8,`${enemy.name||stages[stageIndex].boss} 近身攻擊命中！`);
+  if(currentDistance<reach&&enemy.contactCooldown<=0){
+    enemy.contactCooldown=isBoss?(enraged?1.05:1.5):1.8;
+    damagePlayer(Math.round((isBoss?16:8)*(enemy.damageScale||1)),`${enemy.name||stages[stageIndex].boss} 近身攻擊命中！`);
   }
   enemy.skillCooldown-=dt;
-  if(enemy.skillCooldown<=0&&distance<(isBoss?10:ranged?8:6.5)&&enemy.windup<=0){
-    enemy.windup=isBoss ? .82 : .68;
+  if(enemy.skillCooldown<=0&&currentDistance<(isBoss?10:ranged?8:6.5)&&enemy.windup<=0){
+    enemy.windup=isBoss?(enraged?.56:enemy.health/enemy.maxHealth<.7?.7:.82):enemy.reinforcement?Math.max(.46,.68-reinforcementWave*.025):.68;
     const bossPhase=isBoss&&enemy.health/enemy.maxHealth<.4 ? .68 : isBoss&&enemy.health/enemy.maxHealth<.7 ? .82 : 1;
     enemy.skillCooldown=(isBoss?3.8:ranged?5.8:5.1)*bossPhase*Math.max(.72,1-reinforcementWave*.045);
-    showMessage(skillPrompt(enemy.skill),1.25);
+    showMessage(enraged?`${enemy.name||stages[stageIndex].boss} 狂暴了！${skillPrompt(enemy.skill)}`:skillPrompt(enemy.skill),1.4);
   }
   if(enemy.windup>0){
     enemy.windup-=dt;
@@ -500,11 +589,12 @@ function spawnReinforcements(){
     const point=reinforcementSpawnPoints
       .map((spawn,index)=>({spawn,index,distance:distanceXZ(player,spawn)}))
       .sort((a,b)=>b.distance-a.distance)[(reinforcementWave+i)%2]?.spawn||reinforcementSpawnPoints[(reinforcementWave+i)%reinforcementSpawnPoints.length];
-    const scale=1+Math.min(reinforcementWave,.8)*.08;
+    const scale=1+Math.min(reinforcementWave,4)*.06;
     enemies.push({
       ...template,name:`增援・${template.name}`,x:point.x,z:point.z,y:0,
       health:Math.round(template.health*scale),maxHealth:Math.round(template.health*scale),
       active:true,slot:enemies.length,reinforcement:true,
+      damageScale:scale,
       homeX:point.x,homeZ:point.z,vy:0,grounded:true,leapTimer:0,
       skillCooldown:2.4+i*1.7,contactCooldown:1.4,windup:0,attackTimer:0,skillEffect:0
     });
