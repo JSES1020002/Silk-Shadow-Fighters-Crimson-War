@@ -34,6 +34,7 @@ let comboTimer = 0;
 let attackKind = 'light';
 let particles = [];
 let afterimages = [];
+let damageNumbers = [];
 let attackPhase = 0;
 let attackTime = 0;
 let attackDuration = 0.28;
@@ -123,6 +124,7 @@ function setStageMessage(text,duration=2.2){
 function loadStage(index){
   stageIndex=index;
   cameraX=0;
+  damageNumbers=[];
   const stage=stages[stageIndex];
   stageNodes=stage.nodes.map(node=>({...node,activated:false}));
   stagePuzzleStep=0;
@@ -281,9 +283,20 @@ function nearestEnemy() {
 }
 function damageEnemy(enemy, amount) {
   if (!enemy.active) return;
-  enemy.health -= amount;
+  const actualDamage=Math.min(enemy.health,amount);
+  enemy.health=Math.max(0,enemy.health-amount);
   enemy.hit = .18;
   shake = amount > 30 ? 12 : 5;
+  damageNumbers.push({
+    x:enemy.x+enemy.w/2,
+    y:enemy.y-enemy.h-14,
+    amount:Math.round(actualDamage),
+    life:.9,
+    duration:.9,
+    boss:enemy.boss,
+    heavy:amount>=30
+  });
+  window.ambientMusic?.playHit(enemy.boss?1.4:amount>=30?1.2:1);
   combo++;
   comboTimer = 1.8;
   updateComboDisplay();
@@ -319,6 +332,34 @@ function damagePlayer(amount){
   player.hit=.22;
   shake=10;
   return true;
+}
+
+function updateDamageNumbers(dt){
+  for(let i=damageNumbers.length-1;i>=0;i--){
+    const number=damageNumbers[i];
+    number.life-=dt;
+    number.y-=62*dt;
+    if(number.life<=0)damageNumbers.splice(i,1);
+  }
+}
+
+function drawDamageNumbers(){
+  for(const number of damageNumbers){
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,number.life/.2);
+    ctx.font=`900 ${number.boss?27:number.heavy?24:20}px "Microsoft JhengHei",sans-serif`;
+    ctx.textAlign='center';
+    ctx.lineJoin='round';
+    ctx.lineWidth=5;
+    ctx.strokeStyle='rgba(30,12,20,.9)';
+    ctx.fillStyle=number.boss?'#ffd0d4':number.heavy?'#ffe2a8':'#fff3db';
+    ctx.shadowColor=number.boss?'#ff5368':'#f1a05b';
+    ctx.shadowBlur=12;
+    const label=`-${number.amount}`;
+    ctx.strokeText(label,number.x,number.y);
+    ctx.fillText(label,number.x,number.y);
+    ctx.restore();
+  }
 }
 
 function beginEnemySkill(enemy,direction){
@@ -548,6 +589,7 @@ startButton.addEventListener('click', () => {
 });
 
 function update(dt) {
+  updateDamageNumbers(dt);
   interactionCooldown=Math.max(0,interactionCooldown-dt);
   hazardCooldown=Math.max(0,hazardCooldown-dt);
   stageMessageTime=Math.max(0,stageMessageTime-dt);
@@ -806,6 +848,7 @@ function draw(){
   drawEnemies();
   drawEnemyProjectiles();
   drawPlayer();
+  drawDamageNumbers();
   if(perfectDodgeTextTime>0){
     ctx.save();
     ctx.globalAlpha=Math.min(1,perfectDodgeTextTime*2);

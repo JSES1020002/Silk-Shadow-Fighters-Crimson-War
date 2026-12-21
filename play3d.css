@@ -1,6 +1,10 @@
 * { box-sizing:border-box; }
 html,body { width:100%;height:100%;margin:0;overflow:hidden;background:#09070a;color:#eee4df;font-family:"Microsoft JhengHei",serif; }
 #world { position:fixed;inset:0;width:100%;height:100%;display:block; }
+.damage-numbers { position:fixed;z-index:3;inset:0;overflow:hidden;pointer-events:none; }
+.damage-number { position:absolute;color:#fff0d4;font:900 22px "Microsoft JhengHei",sans-serif;line-height:1;text-shadow:0 2px 0 #57232d,0 0 14px rgba(245,109,91,.9);white-space:nowrap;will-change:left,top,opacity; }
+.damage-number.heavy { color:#ffe0a6;font-size:26px;text-shadow:0 2px 0 #57232d,0 0 16px rgba(255,176,91,.95); }
+.damage-number.boss { color:#ffd0d4;font-size:29px;text-shadow:0 2px 0 #57232d,0 0 18px rgba(255,69,101,.95); }
 .topbar { position:fixed;z-index:2;inset:0 0 auto;height:76px;padding:0 30px;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;border-bottom:1px solid rgba(232,223,211,.13);background:linear-gradient(180deg,rgba(10,7,10,.88),rgba(10,7,10,.42));pointer-events:none; }
 .brand,.back-link { pointer-events:auto;text-decoration:none;color:#eee4df;letter-spacing:.12em;font-size:14px; }
 .brand span { display:block;margin-top:5px;color:#dc6370;font-size:10px;letter-spacing:.18em; }

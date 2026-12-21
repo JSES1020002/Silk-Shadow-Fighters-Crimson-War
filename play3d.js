@@ -12,6 +12,7 @@ const eyebrowEl=document.getElementById('eyebrow');
 const titleEl=document.getElementById('title');
 const startButton=document.getElementById('startButton');
 const stageButtons=[...document.querySelectorAll('.stage-option')];
+const damageNumbersEl=document.getElementById('damageNumbers');
 
 const stages=[
   {name:'01｜寂靜森林',boss:'森林守衛',health:220,theme:[.07,.15,.11],accent:'#a6c979',sequence:[0,2,1],hint:'根脈順序：左側 → 右側 → 中央',form:0,bossSkill:'rootSlam',reinforcementInterval:38,floorColor:'#667849',enemies:[
@@ -262,8 +263,11 @@ let enemies=[];
 let enemyProjectiles=[];
 let pressed=new Set();
 let reinforcementTimer=0,reinforcementWave=0,checkpointIndex=-1;
+let damageNumbers=[];
+let damageViewMatrix=null,damageProjectionMatrix=null;
 
 function resetStage(index){
+  clearDamageNumbers();
   stageIndex=Math.max(0,Math.min(stages.length-1,index));
   selected=stageIndex;
   stageButtons.forEach((button,buttonIndex)=>{
@@ -375,7 +379,10 @@ function damagePlayer(amount,message='受到攻擊！'){
 }
 function damageCombatant(target,amount){
   if(!target.active||target.health<=0)return;
+  const actualDamage=Math.min(target.health,amount);
   target.health=Math.max(0,target.health-amount);
+  addDamageNumber(target,actualDamage);
+  window.ambientMusic?.playHit(target.boss?1.4:amount>=30?1.2:1);
   if(target.health>0){
     showMessage('刀刃命中！',.8);
     return;
@@ -389,6 +396,64 @@ function damageCombatant(target,amount){
     const heal=Math.min(8,100-player.health);
     player.health+=heal;
     showMessage(`${target.name} 已擊敗，回復 ${heal} 生命`,1.5);
+  }
+}
+function addDamageNumber(target,amount){
+  const element=document.createElement('span');
+  element.className=`damage-number${target.boss?' boss':''}${amount>=30?' heavy':''}`;
+  element.textContent=`-${Math.round(amount)}`;
+  damageNumbersEl.append(element);
+  damageNumbers.push({
+    element,
+    x:target.x,
+    y:target.y+(target.boss?3.2:1.9),
+    z:target.z,
+    life:.9,
+    duration:.9
+  });
+}
+function clearDamageNumbers(){
+  for(const number of damageNumbers)number.element.remove();
+  damageNumbers=[];
+}
+function updateDamageNumbers(dt){
+  for(let index=damageNumbers.length-1;index>=0;index--){
+    const number=damageNumbers[index];
+    number.life-=dt;
+    if(number.life<=0){
+      number.element.remove();
+      damageNumbers.splice(index,1);
+    }
+  }
+}
+function transformPoint(matrix,point){
+  return [
+    matrix[0]*point[0]+matrix[4]*point[1]+matrix[8]*point[2]+matrix[12]*point[3],
+    matrix[1]*point[0]+matrix[5]*point[1]+matrix[9]*point[2]+matrix[13]*point[3],
+    matrix[2]*point[0]+matrix[6]*point[1]+matrix[10]*point[2]+matrix[14]*point[3],
+    matrix[3]*point[0]+matrix[7]*point[1]+matrix[11]*point[2]+matrix[15]*point[3]
+  ];
+}
+function renderDamageNumbers(){
+  if(!damageViewMatrix||!damageProjectionMatrix)return;
+  const rect=canvas.getBoundingClientRect();
+  for(const number of damageNumbers){
+    const rise=(1-number.life/number.duration)*1.3;
+    const cameraPoint=transformPoint(damageViewMatrix,[number.x,number.y+rise,number.z,1]);
+    const clipPoint=transformPoint(damageProjectionMatrix,cameraPoint);
+    if(clipPoint[3]<=0){
+      number.element.style.display='none';
+      continue;
+    }
+    const x=clipPoint[0]/clipPoint[3];
+    const y=clipPoint[1]/clipPoint[3];
+    const z=clipPoint[2]/clipPoint[3];
+    const visible=Math.abs(x)<=1.1&&Math.abs(y)<=1.1&&z>=-1&&z<=1;
+    number.element.style.display=visible?'block':'none';
+    if(!visible)continue;
+    number.element.style.left=`${rect.left+(x+1)*rect.width/2}px`;
+    number.element.style.top=`${rect.top+(1-y)*rect.height/2}px`;
+    number.element.style.opacity=String(Math.min(1,number.life/.2));
   }
 }
 function skillPrompt(skill){
@@ -933,8 +998,10 @@ function drawScene(){
   const direction=[Math.sin(cameraYaw),0,-Math.cos(cameraYaw)];
   const eye=[player.x-direction[0]*8,player.y+4.4,player.z-direction[2]*8];
   const target=[player.x+direction[0]*.9,player.y+1.15,player.z+direction[2]*.9];
-  gl.uniformMatrix4fv(locations.view,false,lookAt(eye,target,[0,1,0]));
-  gl.uniformMatrix4fv(locations.projection,false,perspective(Math.PI/3,aspect,.1,100));
+  damageViewMatrix=lookAt(eye,target,[0,1,0]);
+  damageProjectionMatrix=perspective(Math.PI/3,aspect,.1,100);
+  gl.uniformMatrix4fv(locations.view,false,damageViewMatrix);
+  gl.uniformMatrix4fv(locations.projection,false,damageProjectionMatrix);
   gl.uniform3fv(locations.light,[-.5,1,.35]);
   gl.uniform3fv(locations.eye,eye);
 
@@ -1019,8 +1086,10 @@ function drawScene(){
 function frame(now){
   const dt=Math.min(.04,Math.max(0,(now-lastTime)/1000||0));
   lastTime=now;
+  updateDamageNumbers(dt);
   update(dt);
   drawScene();
+  renderDamageNumbers();
   pressed.clear();
   requestAnimationFrame(frame);
 }

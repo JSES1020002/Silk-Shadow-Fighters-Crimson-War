@@ -70,6 +70,37 @@
     noteIndex++;
   }
 
+  function playHit(strength=1){
+    if(!enabled||!context||!master)return;
+    const now=context.currentTime;
+    const intensity=Math.max(.65,Math.min(1.6,Number(strength)||1));
+    const impact=context.createOscillator();
+    const impactGain=context.createGain();
+    impact.type='triangle';
+    impact.frequency.setValueAtTime(190*intensity,now);
+    impact.frequency.exponentialRampToValueAtTime(58,now+.14);
+    impactGain.gain.setValueAtTime(.0001,now);
+    impactGain.gain.exponentialRampToValueAtTime(.2*intensity,now+.005);
+    impactGain.gain.exponentialRampToValueAtTime(.0001,now+.16);
+    impact.connect(impactGain);
+    impactGain.connect(master);
+    impact.start(now);
+    impact.stop(now+.18);
+
+    const click=context.createOscillator();
+    const clickGain=context.createGain();
+    click.type='sine';
+    click.frequency.setValueAtTime(760,now);
+    click.frequency.exponentialRampToValueAtTime(320,now+.045);
+    clickGain.gain.setValueAtTime(.0001,now);
+    clickGain.gain.exponentialRampToValueAtTime(.04*intensity,now+.003);
+    clickGain.gain.exponentialRampToValueAtTime(.0001,now+.055);
+    click.connect(clickGain);
+    clickGain.connect(master);
+    click.start(now);
+    click.stop(now+.06);
+  }
+
   function start(){
     if(!enabled)return;
     const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -134,6 +165,7 @@
     stop,
     toggle,
     setVolume,
+    playHit,
     isEnabled:()=>enabled,
     isPlaying:()=>Boolean(running&&context&&context.state==='running'),
     getVolume:()=>Math.round(volume*100)
