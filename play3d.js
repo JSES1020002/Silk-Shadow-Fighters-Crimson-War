@@ -14,19 +14,35 @@ const startButton=document.getElementById('startButton');
 const stageButtons=[...document.querySelectorAll('.stage-option')];
 
 const stages=[
-  {name:'01｜寂靜森林',boss:'森林守衛',health:220,theme:[.07,.15,.11],accent:'#a6c979',sequence:[0,2,1],hint:'根脈順序：左側 → 右側 → 中央',form:0,bossSkill:'rootSlam',enemies:[
+  {name:'01｜寂靜森林',boss:'森林守衛',health:220,theme:[.07,.15,.11],accent:'#a6c979',sequence:[0,2,1],hint:'根脈順序：左側 → 右側 → 中央',form:0,bossSkill:'rootSlam',reinforcementInterval:38,floorColor:'#667849',enemies:[
     {name:'森林蛛兵',form:'rootSpider',kind:4,health:78,x:-9,z:0,skill:'webShot'},
     {name:'絲縛幼獸',form:'silkLarva',kind:5,health:66,x:8,z:-2,skill:'silkSpit'}
+  ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
+    {x:0,z:5.2,top:1.35,w:3.6,d:2.5,checkpoint:true},
+    {x:-1.5,z:.7,top:2.05,w:3.4,d:2.5},
+    {x:1.5,z:-3.2,top:2.8,w:3.5,d:2.5}
   ]},
-  {name:'02｜幽暗洞窟',boss:'深淵回聲',health:280,theme:[.13,.09,.19],accent:'#c19be8',sequence:[1,0,2],hint:'共鳴順序：中央 → 左側 → 右側',form:1,bossSkill:'echoPulse',enemies:[
+  {name:'02｜幽暗洞窟',boss:'深淵回聲',health:280,theme:[.13,.09,.19],accent:'#c19be8',sequence:[1,0,2],hint:'共鳴順序：中央 → 左側 → 右側',form:1,bossSkill:'echoPulse',reinforcementInterval:35,floorColor:'#79679a',enemies:[
     {name:'洞窟掘行獸',form:'caveDigger',kind:6,health:105,x:-8,z:-1,skill:'burrowDash'}
+  ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
+    {x:-1.5,z:5.2,top:1.45,w:3.5,d:2.5,checkpoint:true},
+    {x:1.5,z:.7,top:2.2,w:3.4,d:2.5},
+    {x:1.5,z:-3.2,top:2.95,w:3.5,d:2.5}
   ]},
-  {name:'03｜失落王城',boss:'王城絲傀',health:340,theme:[.17,.1,.13],accent:'#df9fa7',sequence:[2,1,0],hint:'解封順序：右側 → 中央 → 左側',form:2,bossSkill:'bladeFan',enemies:[
+  {name:'03｜失落王城',boss:'王城絲傀',health:340,theme:[.17,.1,.13],accent:'#df9fa7',sequence:[2,1,0],hint:'解封順序：右側 → 中央 → 左側',form:2,bossSkill:'bladeFan',reinforcementInterval:32,floorColor:'#9b5660',enemies:[
     {name:'王城禁衛',form:'silkKnight',kind:7,health:112,x:-8,z:-2,skill:'spearWave'},
     {name:'緋紅侍從',form:'maskedPage',kind:8,health:92,x:8,z:0,skill:'sealDart'}
+  ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
+    {x:1.5,z:5.2,top:1.4,w:3.5,d:2.5,checkpoint:true},
+    {x:-1.5,z:.7,top:2.2,w:3.4,d:2.5},
+    {x:-1.5,z:-3.2,top:3,w:3.5,d:2.5}
   ]},
-  {name:'04｜緋紅深淵',boss:'緋紅之王',health:420,theme:[.2,.055,.09],accent:'#ff6979',sequence:[2,0,1],hint:'祭壇順序：右側 → 左側 → 中央',form:3,bossSkill:'bloodPulse',enemies:[
+  {name:'04｜緋紅深淵',boss:'緋紅之王',health:420,theme:[.2,.055,.09],accent:'#ff6979',sequence:[2,0,1],hint:'祭壇順序：右側 → 左側 → 中央',form:3,bossSkill:'bloodPulse',reinforcementInterval:29,floorColor:'#b84450',enemies:[
     {name:'深淵裂爪',form:'riftClaw',kind:9,health:130,x:0,z:-3,skill:'riftLeap'}
+  ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
+    {x:0,z:5.2,top:1.55,w:3.6,d:2.5,checkpoint:true},
+    {x:1.5,z:.7,top:2.35,w:3.4,d:2.5},
+    {x:-1,z:-3.2,top:3.15,w:3.5,d:2.5}
   ]}
 ];
 const nodes=[
@@ -38,6 +54,11 @@ const platforms=[
   {x:-6,z:-5,top:.68,w:3.6,d:3},
   {x:0,z:-8,top:.92,w:3.8,d:3.2},
   {x:6,z:-5,top:.68,w:3.6,d:3}
+];
+const rangedSkills=new Set(['webShot','silkSpit','spearWave','sealDart','bladeFan']);
+const reinforcementSpawnPoints=[
+  {x:-12,z:-10},{x:12,z:-10},{x:-12,z:9},{x:12,z:9},
+  {x:0,z:-12},{x:0,z:11}
 ];
 
 const vertexSource=`
@@ -63,9 +84,12 @@ varying vec3 v_normal;
 varying vec3 v_position;
 void main(){
   vec3 n=normalize(v_normal);
-  float diffuse=max(dot(n,normalize(u_light)),0.0);
-  float rim=pow(1.0-max(dot(n,normalize(u_eye-v_position)),0.0),2.0);
-  vec3 color=u_color*(0.34+diffuse*0.68)+u_color*rim*0.16;
+  vec3 lightDir=normalize(u_light);
+  vec3 viewDir=normalize(u_eye-v_position);
+  float diffuse=max(dot(n,lightDir),0.0);
+  float rim=pow(1.0-max(dot(n,viewDir),0.0),2.0);
+  float specular=pow(max(dot(n,normalize(lightDir+viewDir)),0.0),20.0);
+  vec3 color=u_color*(0.3+diffuse*0.66)+u_color*rim*0.22+vec3(1.0,.78,.72)*specular*.12;
   gl_FragColor=vec4(color,1.0);
 }`;
 
@@ -231,12 +255,13 @@ function drawMesh(mesh,position,size,color,rotation=0,tilt=0,roll=0){
 const keys=new Set();
 let active=false,hasStarted=false,selected=0,stageIndex=0,lastTime=0,messageTimer=0,dragging=false,lastPointerX=0;
 let cameraYaw=0,attackFlash=0,exitOpen=false;
-const player={x:0,y:0,z:9,vy:0,grounded:true,health:100,facing:0,attackCooldown:0,invulnerable:0,dodgeCooldown:0,dodgeTimer:0};
-const boss={x:0,y:0,z:-12,health:0,active:false,boss:true,contactCooldown:1,windup:0,attackTimer:0,skillCooldown:2.5,skill:''};
-const puzzle={activated:[false,false,false],step:0};
+const player={x:0,y:0,z:9,vx:0,vz:0,vy:0,grounded:true,health:100,facing:0,attackCooldown:0,invulnerable:0,dodgeCooldown:0,dodgeTimer:0,checkpoint:{x:0,z:9}};
+const boss={x:0,y:0,z:-12,vy:0,grounded:true,health:0,maxHealth:0,active:false,boss:true,contactCooldown:1,windup:0,attackTimer:0,skillCooldown:2.5,skill:''};
+const puzzle={activated:[false,false,false],step:0,wrongFlash:-1,wrongTimer:0};
 let enemies=[];
 let enemyProjectiles=[];
 let pressed=new Set();
+let reinforcementTimer=0,reinforcementWave=0,checkpointIndex=-1;
 
 function resetStage(index){
   stageIndex=Math.max(0,Math.min(stages.length-1,index));
@@ -248,18 +273,19 @@ function resetStage(index){
   });
   startButton.textContent=`${hasStarted?'重新挑戰':'開始'}第 ${stageIndex+1} 關`;
   const stage=stages[stageIndex];
-  player.x=0;player.y=0;player.z=9;player.vy=0;player.grounded=true;player.health=100;
+  player.x=0;player.y=0;player.z=9;player.vy=0;player.grounded=true;player.health=100;player.checkpoint={x:0,z:9};
   player.attackCooldown=0;player.invulnerable=0;player.dodgeCooldown=0;player.dodgeTimer=0;cameraYaw=0;
-  puzzle.activated=[false,false,false];puzzle.step=0;
-  enemies=stage.enemies.map(enemy=>({...enemy,y:0,maxHealth:enemy.health,active:true,skillCooldown:2+Math.random()*1.5,contactCooldown:1.2,windup:0,attackTimer:0,skillEffect:0}));
+  puzzle.activated=[false,false,false];puzzle.step=0;puzzle.wrongFlash=-1;puzzle.wrongTimer=0;
+  enemies=stage.enemies.map((enemy,index)=>({...enemy,y:0,vy:0,grounded:true,leapTimer:0,homeX:enemy.x,homeZ:enemy.z,maxHealth:enemy.health,active:true,slot:index,reinforcement:false,skillCooldown:2+index*1.6,contactCooldown:1.2,windup:0,attackTimer:0,skillEffect:0}));
   enemyProjectiles=[];
-  boss.x=0;boss.y=0;boss.z=-12;boss.health=stage.health;boss.active=false;boss.contactCooldown=1;boss.windup=0;boss.attackTimer=0;boss.skillCooldown=2.5;boss.skillEffect=0;boss.skill=stage.bossSkill;
+  boss.x=0;boss.y=0;boss.z=-12;boss.vy=0;boss.grounded=true;boss.leapTimer=0;boss.homeX=0;boss.homeZ=-12;boss.health=stage.health;boss.maxHealth=stage.health;boss.active=false;boss.contactCooldown=1;boss.windup=0;boss.attackTimer=0;boss.skillCooldown=2.5;boss.skillEffect=0;boss.skill=stage.bossSkill;
+  reinforcementTimer=stage.reinforcementInterval;reinforcementWave=0;checkpointIndex=-1;
   exitOpen=false;
   stageNameEl.textContent=stage.name;
   objectiveEl.textContent=stage.hint;
   bossNameEl.textContent=stage.boss;
   updateHud();
-  showMessage('探索符文台，按 E 啟動',2.5);
+  showMessage('沿逐階升高的發光高台跑酷；符文台上的數字提示啟動順序',3.2);
 }
 
 function updateHud(){
@@ -267,8 +293,9 @@ function updateHud(){
   const livingEnemies=enemies.filter(enemy=>enemy.active).length;
   healthBar.style.width=`${Math.max(0,player.health)}%`;
   bossBar.style.width=`${Math.max(0,boss.health/stage.health*100)}%`;
-  progressEl.textContent=boss.health<=0?'守關者已擊敗　前往出口':boss.active?`${stage.boss}　${Math.ceil(boss.health)} / ${stage.health}　怪物 ${livingEnemies} 隻`:`符文 ${puzzle.activated.filter(Boolean).length} / 3　怪物 ${livingEnemies} 隻`;
-  objectiveEl.textContent=boss.health<=0?'前往出口，按 E 前往下一關':boss.active?`擊敗 ${stage.boss}`:stage.hint;
+  const reinforcementStatus=boss.health>0?`增援 ${reinforcementWave} 波・${Math.ceil(reinforcementTimer)} 秒`:'增援已停止';
+  progressEl.textContent=boss.health<=0?'守關者已擊敗　前往出口':boss.active?`${stage.boss}　${Math.ceil(boss.health)} / ${stage.health}　怪物 ${livingEnemies} 隻　${reinforcementStatus}`:`符文 ${puzzle.activated.filter(Boolean).length} / 3　怪物 ${livingEnemies} 隻　${reinforcementStatus}`;
+  objectiveEl.textContent=boss.health<=0?'前往光門，按 E 前往下一關':boss.active?`擊敗 ${stage.boss}　｜　${reinforcementStatus}`:`${stage.hint}　｜　下一枚：${nodes[stage.sequence[puzzle.step]]?.label||'完成'}`;
 }
 
 function showMessage(text,duration=1.8){
@@ -370,13 +397,17 @@ function skillPrompt(skill){
   return prompts[skill]||'敵人正在蓄力攻擊！';
 }
 function launchEnemySkill(enemy){
-  const dx=player.x-enemy.x,dz=player.z-enemy.z,distance=Math.hypot(dx,dz)||1;
+  const speed=enemy.skill==='sealDart'?9:enemy.skill==='spearWave'?7.5:5.7;
+  const travel=Math.min(.8,distanceXZ(player,enemy)/speed);
+  const targetX=player.x+player.vx*travel,targetZ=player.z+player.vz*travel;
+  const dx=targetX-enemy.x,dz=targetZ-enemy.z,distance=Math.hypot(dx,dz)||1;
   const skill=enemy.skill;
   enemy.attackTimer=.38;
   if(skill==='burrowDash'||skill==='riftLeap'){
     const leap=Math.min(2.4,Math.max(0,distance-1.1));
     enemy.x+=dx/distance*leap;
     enemy.z+=dz/distance*leap;
+    enemy.vy=6.7;enemy.grounded=false;enemy.leapTimer=.45;
     enemy.skillEffect=.45;
     if(distance<3.6)damagePlayer(enemy.boss?18:12,`${enemy.name||stages[stageIndex].boss} 躍擊命中！`);
     return;
@@ -387,7 +418,6 @@ function launchEnemySkill(enemy){
     if(distance<radius&&player.y<.48)damagePlayer(enemy.boss?20:13,`${enemy.name||stages[stageIndex].boss} 的震波命中！`);
     return;
   }
-  const speed=skill==='sealDart'?9:skill==='spearWave'?7.5:5.7;
   const shots=skill==='bladeFan'?[-.24,0,.24]:[0];
   shots.forEach(spread=>{
     const angle=Math.atan2(dx,-dz)+spread;
@@ -402,22 +432,52 @@ function launchEnemySkill(enemy){
 }
 function updateCombatant(enemy,isBoss,dt){
   if(!enemy.active||enemy.health<=0)return;
+  const previousX=enemy.x,previousZ=enemy.z,previousY=enemy.y;
   const dx=player.x-enemy.x,dz=player.z-enemy.z,distance=Math.hypot(dx,dz)||1;
-  const speed=isBoss?1.25:1.55;
+  const ranged=!isBoss&&rangedSkills.has(enemy.skill);
+  const speed=(isBoss?1.25:1.55)*(1+Math.min(reinforcementWave,.8)*.055);
   const reach=isBoss?2.05:1.45;
-  if(distance>reach*.78){
+  const preferredRange=ranged?4.7:reach*.82;
+  if(distance>preferredRange+.55){
     enemy.x+=dx/distance*speed*dt;
     enemy.z+=dz/distance*speed*dt;
+  }else if(ranged&&distance<preferredRange-1){
+    enemy.x-=dx/distance*speed*.72*dt;
+    enemy.z-=dz/distance*speed*.72*dt;
+  }else if(distance<preferredRange+.45){
+    const side=enemy.slot%2===0?1:-1;
+    enemy.x+=(-dz/distance)*side*speed*.4*dt;
+    enemy.z+=(dx/distance)*side*speed*.4*dt;
   }
+  const stage=stages[stageIndex];
+  const leapBoost=enemy.leapTimer>0?2.45:1;
+  enemy.x=previousX+(enemy.x-previousX)*leapBoost;
+  enemy.z=previousZ+(enemy.z-previousZ)*leapBoost;
+  enemy.leapTimer=Math.max(0,(enemy.leapTimer||0)-dt);
+  if(!enemy.grounded){
+    enemy.vy-=19*dt;enemy.y+=enemy.vy*dt;
+    let landing=enemy.y<=0?0:null;
+    for(const platform of [...platforms,...stage.parkour]){
+      const within=Math.abs(enemy.x-platform.x)<platform.w*.5+.35&&Math.abs(enemy.z-platform.z)<platform.d*.5+.35;
+      if(within&&previousY>=platform.top&&enemy.y<=platform.top&&(landing===null||platform.top>landing))landing=platform.top;
+    }
+    if(landing!==null){enemy.y=landing;enemy.vy=0;enemy.grounded=true;}
+    if(enemy.y<-.9){
+      enemy.x=enemy.homeX??0;enemy.z=enemy.homeZ??-10;enemy.y=0;enemy.vy=0;enemy.grounded=true;
+    }
+  }
+  enemy.x=Math.max(-14.5,Math.min(14.5,enemy.x));
+  enemy.z=Math.max(-14.5,Math.min(12.5,enemy.z));
   enemy.contactCooldown=Math.max(0,enemy.contactCooldown-dt);
   if(distance<reach&&enemy.contactCooldown<=0){
     enemy.contactCooldown=isBoss?1.5:1.8;
     damagePlayer(isBoss?16:8,`${enemy.name||stages[stageIndex].boss} 近身攻擊命中！`);
   }
   enemy.skillCooldown-=dt;
-  if(enemy.skillCooldown<=0&&distance<(isBoss?9:7)&&enemy.windup<=0){
-    enemy.windup=.72;
-    enemy.skillCooldown=isBoss?3.5:5.2;
+  if(enemy.skillCooldown<=0&&distance<(isBoss?10:ranged?8:6.5)&&enemy.windup<=0){
+    enemy.windup=isBoss ? .82 : .68;
+    const bossPhase=isBoss&&enemy.health/enemy.maxHealth<.4 ? .68 : isBoss&&enemy.health/enemy.maxHealth<.7 ? .82 : 1;
+    enemy.skillCooldown=(isBoss?3.8:ranged?5.8:5.1)*bossPhase*Math.max(.72,1-reinforcementWave*.045);
     showMessage(skillPrompt(enemy.skill),1.25);
   }
   if(enemy.windup>0){
@@ -426,6 +486,40 @@ function updateCombatant(enemy,isBoss,dt){
   }
   enemy.attackTimer=Math.max(0,enemy.attackTimer-dt);
   enemy.skillEffect=Math.max(0,(enemy.skillEffect||0)-dt);
+}
+function spawnReinforcements(){
+  const stage=stages[stageIndex];
+  enemies=enemies.filter(enemy=>enemy.active);
+  const alive=enemies.length;
+  const capacity=Math.min(6,stage.enemies.length+3)-alive;
+  if(capacity<=0)return 0;
+  reinforcementWave++;
+  const count=Math.min(capacity,Math.min(3,1+Math.floor((reinforcementWave-1)/2)));
+  for(let i=0;i<count;i++){
+    const template=stage.enemies[(reinforcementWave+i-1)%stage.enemies.length];
+    const point=reinforcementSpawnPoints
+      .map((spawn,index)=>({spawn,index,distance:distanceXZ(player,spawn)}))
+      .sort((a,b)=>b.distance-a.distance)[(reinforcementWave+i)%2]?.spawn||reinforcementSpawnPoints[(reinforcementWave+i)%reinforcementSpawnPoints.length];
+    const scale=1+Math.min(reinforcementWave,.8)*.08;
+    enemies.push({
+      ...template,name:`增援・${template.name}`,x:point.x,z:point.z,y:0,
+      health:Math.round(template.health*scale),maxHealth:Math.round(template.health*scale),
+      active:true,slot:enemies.length,reinforcement:true,
+      homeX:point.x,homeZ:point.z,vy:0,grounded:true,leapTimer:0,
+      skillCooldown:2.4+i*1.7,contactCooldown:1.4,windup:0,attackTimer:0,skillEffect:0
+    });
+  }
+  return count;
+}
+function updateReinforcements(dt){
+  if(boss.health<=0)return;
+  reinforcementTimer-=dt;
+  if(reinforcementTimer>0)return;
+  const stage=stages[stageIndex];
+  const count=spawnReinforcements();
+  reinforcementTimer=stage.reinforcementInterval;
+  if(count>0)showMessage(`第 ${reinforcementWave} 波增援抵達！又有 ${count} 隻怪物加入`,2);
+  else showMessage(`第 ${reinforcementWave+1} 波增援正在集結，先擊退場上怪物`,1.5);
 }
 function updateEnemyProjectiles(dt){
   for(let i=enemyProjectiles.length-1;i>=0;i--){
@@ -444,10 +538,13 @@ function updateEnemyProjectiles(dt){
 }
 function update(dt){
   if(!active)return;
+  puzzle.wrongTimer=Math.max(0,puzzle.wrongTimer-dt);
+  if(puzzle.wrongTimer===0)puzzle.wrongFlash=-1;
   const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
   const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
   const length=Math.hypot(forward,side)||1;
   const f=forward/length,s=side/length,speed=6.4;
+  const previousX=player.x,previousZ=player.z;
   player.x+=(Math.cos(cameraYaw)*s+Math.sin(cameraYaw)*f)*speed*dt;
   player.z+=(Math.sin(cameraYaw)*s-Math.cos(cameraYaw)*f)*speed*dt;
   if(pressed.has('l')&&player.dodgeCooldown<=0){
@@ -461,6 +558,8 @@ function update(dt){
   }
   player.x=Math.max(-15,Math.min(15,player.x));
   player.z=Math.max(-15,Math.min(13,player.z));
+  player.vx=dt?(player.x-previousX)/dt:0;
+  player.vz=dt?(player.z-previousZ)/dt:0;
   player.dodgeCooldown=Math.max(0,player.dodgeCooldown-dt);
   if(forward||side)player.facing=Math.atan2(-Math.sin(cameraYaw)*s-Math.cos(cameraYaw)*f,Math.cos(cameraYaw)*s-Math.sin(cameraYaw)*f);
 
@@ -468,11 +567,24 @@ function update(dt){
   const previousY=player.y;
   player.vy-=19*dt;player.y+=player.vy*dt;player.grounded=false;
   let landing=player.y<=0?0:null;
-  for(const platform of platforms){
+  for(const platform of [...platforms,...stages[stageIndex].parkour]){
     const within=Math.abs(player.x-platform.x)<platform.w*.5+.35&&Math.abs(player.z-platform.z)<platform.d*.5+.35;
-    if(within&&previousY>=platform.top&&player.y<=platform.top&&(landing===null||platform.top>landing))landing=platform.top;
+    if(within&&previousY>=platform.top&&player.y<=platform.top&&(landing===null||platform.top>landing)){
+      landing=platform.top;
+      if(platform.checkpoint&&player.y>=platform.top-.1&&checkpointIndex!==platform.z){
+        checkpointIndex=platform.z;
+        const firstMark=stages[stageIndex].floorMarks[0];
+        player.checkpoint={x:platform.x,z:firstMark.z+firstMark.d*.5+.45};
+        showMessage('抵達安全踏台！檢查點已更新',1.4);
+      }
+    }
   }
   if(landing!==null){player.y=landing;player.vy=0;player.grounded=true;}
+  if(player.y<-.9){
+    player.x=player.checkpoint.x;player.z=player.checkpoint.z;player.y=0;player.vy=0;player.grounded=true;
+    player.health=Math.max(1,player.health-12);player.invulnerable=1.2;
+    showMessage('墜入深谷！已回到最近檢查點，損失 12 生命',2);
+  }
 
   if(pressed.has('j')&&player.attackCooldown<=0){
     player.attackCooldown=.36;attackFlash=.24;
@@ -494,6 +606,7 @@ function update(dt){
   enemies.forEach(enemy=>updateCombatant(enemy,false,dt));
   if(boss.active&&boss.health>0)updateCombatant(boss,true,dt);
   updateEnemyProjectiles(dt);
+  updateReinforcements(dt);
   updateHud();
   messageTimer-=dt;
   if(messageTimer<=0)toastEl.classList.remove('visible');
@@ -517,6 +630,7 @@ function interact(){
   const stage=stages[stageIndex],expected=stage.sequence[puzzle.step];
   if(closest!==expected){
     puzzle.activated=[false,false,false];puzzle.step=0;
+    puzzle.wrongFlash=closest;puzzle.wrongTimer=.8;
     showMessage(`共鳴錯誤！${stage.hint}`,2);
     updateHud();return;
   }
@@ -563,7 +677,14 @@ function drawCharacter(position,scale,color,kind,facing=0,attacking=false,windup
   }
   if(windup>0){
     const pulse=.88+Math.sin(performance.now()/55)*.12;
-    drawMesh(sphere,[x,y+height*.5,z],[height*1.5*pulse,.06,height*1.5*pulse],'#ee485e');
+    drawPulseRing(x,z,Math.max(.75,height*.72)*pulse,'#ee485e',y+.12);
+  }
+}
+
+function drawPulseRing(x,z,radius,color,y=.14){
+  for(let i=0;i<12;i++){
+    const angle=i*Math.PI/6;
+    drawMesh(sphere,[x+Math.cos(angle)*radius,y,z+Math.sin(angle)*radius],[.14,.065,.14],color);
   }
 }
 
@@ -634,11 +755,11 @@ function drawEnemy(enemy){
   if(width>0)drawMesh(cube,[x-(1-width)*.45,y+1.93,z-.015],[width,.06,.09],palette[1],facing);
   if(windup>0){
     const pulse=.8+Math.sin(performance.now()/50)*.2;
-    drawMesh(sphere,[x,.12,z],[1.45*pulse,.05,1.45*pulse],'#ee485e');
+    if(form==='rootSpider'||form==='silkLarva')drawPulseRing(x,z,1.45*pulse,'#ee485e',.12);
   }
   if(skillEffect>0){
-    const radius=1+(1-skillEffect)*5;
-    drawMesh(sphere,[x,.14,z],[radius,.055,radius],'#ff8490');
+    const radius=enemy.skill==='burrowDash'||enemy.skill==='riftLeap'?1.1+(1-skillEffect)*1.8:1.6+(1-skillEffect)*3.2;
+    drawPulseRing(x,z,radius,'#ff8490');
   }
 }
 
@@ -649,6 +770,65 @@ function drawEnemyProjectiles(){
       [projectile.x,projectile.y,projectile.z],
       [projectile.radius*pulse,projectile.radius*pulse,projectile.radius*1.7*pulse],
       projectile.color,Math.atan2(projectile.vx,-projectile.vz),Math.PI/2);
+  });
+}
+
+function drawRuneNumber(number,x,y,z,color){
+  const horizontal=[.25,.065,.055],vertical=[.065,.23,.055];
+  const segments={
+    top:[0,.22,0,horizontal],
+    middle:[0,0,0,horizontal],
+    bottom:[0,-.22,0,horizontal],
+    upperLeft:[-.12,.11,0,vertical],
+    upperRight:[.12,.11,0,vertical],
+    lowerLeft:[-.12,-.11,0,vertical],
+    lowerRight:[.12,-.11,0,vertical]
+  };
+  const digits={1:['upperRight','lowerRight'],2:['top','upperRight','middle','lowerLeft','bottom'],3:['top','upperRight','middle','lowerRight','bottom']};
+  for(const name of digits[number]||[]){
+    const [dx,dy,dz,size]=segments[name];
+    drawMesh(cube,[x+dx,y+dy,z+dz],size,color);
+  }
+}
+
+function drawParkourCourse(stage){
+  const pulse=.82+Math.sin(performance.now()/240)*.12;
+  for(const mark of stage.floorMarks){
+    drawMesh(cube,[mark.x,.006,mark.z],[mark.w,.012,mark.d],'#211b25');
+    drawMesh(cube,[mark.x,.014,mark.z],[mark.w*.98,.012,.08],stage.floorColor);
+    for(let x=-13.5;x<=13.5;x+=1.8){
+      drawMesh(cube,[x,.02,mark.z],[.045,.012,mark.d*.72],stageIndex===2?'#58303a':'#342b36',0,0,.12);
+      if(Math.round(x)%4===0){
+        drawMesh(sphere,[x,.045,mark.z],[.09*pulse,.045,.09*pulse],stage.floorColor);
+      }
+    }
+  }
+
+  stage.parkour.forEach((stone,index)=>{
+    const checkpoint=stone.checkpoint&&checkpointIndex===stone.z;
+    const trim=checkpoint?'#fff0c1':stage.accent;
+    drawMesh(cube,[stone.x,stone.top*.4,stone.z],[stone.w*.58,stone.top*.8,stone.d*.58],stageIndex===1?'#332b42':'#30232a');
+    for(const side of [-1,1]){
+      for(const depth of [-1,1]){
+        drawMesh(cube,[stone.x+side*(stone.w*.4),stone.top*.48,stone.z+depth*(stone.d*.36)],[.18,stone.top*.96,.18],stageIndex===1?'#473c58':'#49323a');
+        drawMesh(cube,[stone.x+side*(stone.w*.4),stone.top*.73,stone.z+depth*(stone.d*.36)],[.24,.12,.24],stage.accent);
+      }
+    }
+    drawMesh(cube,[stone.x,stone.top-.14,stone.z],[stone.w,.28,stone.d],stageIndex===0?'#394832':stageIndex===1?'#423751':stageIndex===2?'#49313a':'#512432');
+    drawMesh(cube,[stone.x,stone.top+.012,stone.z],[stone.w*.9,.035,stone.d*.9],trim);
+    for(const side of [-1,1]){
+      drawMesh(cube,[stone.x+side*(stone.w*.38),stone.top+.055,stone.z],[.1,.07,stone.d*.84],stage.accent);
+      drawMesh(cube,[stone.x,stone.top+.055,stone.z+side*(stone.d*.38)],[stone.w*.84,.07,.1],stage.accent);
+    }
+    for(let n=0;n<6;n++){
+      const angle=n*Math.PI/3+performance.now()/1800;
+      drawMesh(sphere,[stone.x+Math.cos(angle)*.34,stone.top+.12,stone.z+Math.sin(angle)*.34],[.055,.055,.055],checkpoint?'#fff0c1':stage.accent);
+    }
+    drawMesh(cone,[stone.x,stone.top+.34+Math.sin(performance.now()/330+index)*.04,stone.z],[.23,.38,.23],trim,performance.now()/1000);
+    if(index===0){
+      drawMesh(cube,[stone.x,stone.top+.58,stone.z],[.18,.24,.14],checkpoint?'#fff0c1':'#d7c7ca');
+      drawMesh(cube,[stone.x,stone.top+.58,stone.z],[.39,.08,.14],checkpoint?'#fff0c1':'#d7c7ca');
+    }
   });
 }
 
@@ -673,6 +853,7 @@ function drawScene(){
     drawMesh(cube,[line,.008,0],[.025,.018,29],'#42313a');
     drawMesh(cube,[0,.009,line],[29,.018,.025],'#42313a');
   }
+  drawParkourCourse(stage);
   drawMesh(cube,[0,.04,-15],[30,.08,.18],stage.accent);
   const pillarColor=stageIndex===0?'#27362b':stageIndex===1?'#282331':stageIndex===2?'#35252a':'#401721';
   for(const x of [-13,-8,8,13])for(const z of [-12,0,11]){
@@ -706,11 +887,19 @@ function drawScene(){
 
   platforms.forEach((platform,index)=>{
     const activated=puzzle.activated[index];
+    const order=stage.sequence.indexOf(index)+1;
+    const isNext=puzzle.step<nodes.length&&stage.sequence[puzzle.step]===index;
+    const runeColor=puzzle.wrongFlash===index?'#ff5363':activated?'#fff0d9':isNext?'#fff0b0':stage.accent;
     drawMesh(cube,[platform.x,platform.top-.14,platform.z],[platform.w,.28,platform.d],activated?stage.accent:'#46323a');
-    drawMesh(cube,[platform.x,platform.top+.015,platform.z],[platform.w*.92,.035,platform.d*.92],activated?'#efd2c1':'#a44b57');
-    const runeY=platform.top+.55+Math.sin(performance.now()/360+index)*.08;
-    drawMesh(cone,[nodes[index].x,runeY,nodes[index].z],[.62,.8,.62],activated?'#fff0d9':stage.accent,performance.now()/900);
-    drawMesh(sphere,[nodes[index].x,runeY+.25,nodes[index].z],[.18,.18,.18],activated?'#fff4d0':'#f5a8b2');
+    drawMesh(cube,[platform.x,platform.top+.015,platform.z],[platform.w*.92,.035,platform.d*.92],activated?'#efd2c1':isNext?stage.accent:'#a44b57');
+    const runeY=platform.top+.55+Math.sin(performance.now()/(isNext?220:360)+index)*.08;
+    drawMesh(cube,[platform.x,platform.top+.14,platform.z],[platform.w*.55,.18,platform.d*.55],activated?'#80635a':isNext?'#71515a':'#392c34');
+    drawMesh(cone,[nodes[index].x,runeY,nodes[index].z],[isNext?.7:.62,isNext?.9:.8,isNext?.7:.62],runeColor,performance.now()/900);
+    drawMesh(sphere,[nodes[index].x,runeY+.3,nodes[index].z],[isNext?.24:.18,isNext?.24:.18,isNext?.24:.18],activated?'#fff4d0':runeColor);
+    drawRuneNumber(order,platform.x,platform.top+.76,platform.z+platform.d*.28,runeColor);
+    if(isNext){
+      drawMesh(cone,[nodes[index].x,platform.top+1.25,nodes[index].z],[.16,.52,.16],stage.accent,0,0,Math.PI);
+    }
     if(!activated)drawMesh(cube,[platform.x,platform.top+.035,platform.z],[platform.w+.09,.025,platform.d+.09],stage.accent);
   });
 
@@ -726,8 +915,8 @@ function drawScene(){
     const scale=stageIndex===3?2.45:stageIndex===2?2.2:1.95;
     drawCharacter([boss.x,boss.y,boss.z],scale,stageIndex===1?'#54466d':stageIndex===0?'#495b3f':stageIndex===2?'#553440':'#712032',stage.form,boss.x-player.x<0?Math.PI:0,false,boss.windup);
     if(boss.skillEffect>0){
-      const radius=2+(1-boss.skillEffect)*5;
-      drawMesh(sphere,[boss.x,.15,boss.z],[radius,.06,radius],'#ff6878');
+      const radius=2+(1-boss.skillEffect)*4.5;
+      drawPulseRing(boss.x,boss.z,radius,'#ff6878');
     }
   }
   drawCharacter([player.x,player.y,player.z],1.45,player.invulnerable>0?'#d8c6b6':'#34202a',0,player.facing,attackFlash>0,0);
