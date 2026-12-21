@@ -23,23 +23,29 @@ const stages=[
     {x:-1.5,z:.7,top:2.05,w:3.4,d:2.5},
     {x:1.5,z:-3.2,top:2.8,w:3.5,d:2.5}
   ]},
-  {name:'02｜幽暗洞窟',boss:'深淵回聲',health:280,theme:[.13,.09,.19],accent:'#c19be8',sequence:[1,0,2],hint:'共鳴順序：中央 → 左側 → 右側',form:1,bossSkill:'echoPulse',reinforcementInterval:35,floorColor:'#79679a',enemies:[
-    {name:'洞窟掘行獸',form:'caveDigger',kind:6,health:105,x:-8,z:-1,skill:'burrowDash'}
+  {name:'02｜幽暗洞窟',boss:'深淵回聲',health:280,theme:[.13,.09,.19],accent:'#c19be8',sequence:[1,0,2],hint:'共鳴順序：中央 → 左側 → 右側',form:1,bossSkill:'echoPulse',reinforcementInterval:35,reinforcementCap:4,floorColor:'#79679a',enemies:[
+    {name:'洞窟掘行獸',form:'caveDigger',kind:6,health:105,x:-8,z:-1,skill:'burrowDash'},
+    {name:'回聲幼靈',form:'echoWraith',kind:3,health:88,x:8,z:-1,skill:'echoPulse'},
+    {name:'洞窟幼獸',form:'silkLarva',kind:5,health:78,x:0,z:-6,skill:'silkSpit'}
   ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
     {x:-1.5,z:5.2,top:1.45,w:3.5,d:2.5,checkpoint:true},
     {x:1.5,z:.7,top:2.2,w:3.4,d:2.5},
     {x:1.5,z:-3.2,top:2.95,w:3.5,d:2.5}
   ]},
-  {name:'03｜失落王城',boss:'王城絲傀',health:340,theme:[.17,.1,.13],accent:'#df9fa7',sequence:[2,1,0],hint:'解封順序：右側 → 中央 → 左側',form:2,bossSkill:'bladeFan',reinforcementInterval:32,floorColor:'#9b5660',enemies:[
+  {name:'03｜失落王城',boss:'王城絲傀',health:340,theme:[.17,.1,.13],accent:'#df9fa7',sequence:[2,1,0],hint:'解封順序：右側 → 中央 → 左側',form:2,bossSkill:'bladeFan',reinforcementInterval:32,reinforcementCap:5,floorColor:'#9b5660',enemies:[
     {name:'王城禁衛',form:'silkKnight',kind:7,health:112,x:-8,z:-2,skill:'spearWave'},
-    {name:'緋紅侍從',form:'maskedPage',kind:8,health:92,x:8,z:0,skill:'sealDart'}
+    {name:'緋紅侍從',form:'maskedPage',kind:8,health:92,x:8,z:0,skill:'sealDart'},
+    {name:'王城弩手',form:'maskedPage',kind:8,health:96,x:0,z:-6,skill:'sealDart'}
   ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
     {x:1.5,z:5.2,top:1.4,w:3.5,d:2.5,checkpoint:true},
     {x:-1.5,z:.7,top:2.2,w:3.4,d:2.5},
     {x:-1.5,z:-3.2,top:3,w:3.5,d:2.5}
   ]},
-  {name:'04｜緋紅深淵',boss:'緋紅之王',health:420,theme:[.2,.055,.09],accent:'#ff6979',sequence:[2,0,1],hint:'祭壇順序：右側 → 左側 → 中央',form:3,bossSkill:'bloodPulse',reinforcementInterval:29,floorColor:'#b84450',enemies:[
-    {name:'深淵裂爪',form:'riftClaw',kind:9,health:130,x:0,z:-3,skill:'riftLeap'}
+  {name:'04｜緋紅深淵',boss:'緋紅之王',health:420,theme:[.2,.055,.09],accent:'#ff6979',sequence:[2,0,1],hint:'祭壇順序：右側 → 左側 → 中央',form:3,bossSkill:'bloodPulse',reinforcementInterval:29,reinforcementCap:4,floorColor:'#b84450',enemies:[
+    {name:'深淵裂爪',form:'riftClaw',kind:9,health:130,x:0,z:-3,skill:'riftLeap'},
+    {name:'深淵影衛',form:'silkKnight',kind:7,health:105,x:-9,z:1,skill:'spearWave'},
+    {name:'裂隙幼靈',form:'echoWraith',kind:3,health:92,x:9,z:1,skill:'echoPulse'},
+    {name:'血誓侍從',form:'maskedPage',kind:8,health:108,x:0,z:6,skill:'sealDart'}
   ],floorMarks:[{x:0,z:5.2,w:34,d:4.1},{x:0,z:.7,w:34,d:4.1},{x:0,z:-3.2,w:34,d:4.1}],parkour:[
     {x:0,z:5.2,top:1.55,w:3.6,d:2.5,checkpoint:true},
     {x:1.5,z:.7,top:2.35,w:3.4,d:2.5},
@@ -645,7 +651,7 @@ function spawnReinforcements(){
   const stage=stages[stageIndex];
   enemies=enemies.filter(enemy=>enemy.active);
   const alive=enemies.length;
-  const capacity=Math.min(6,stage.enemies.length+3)-alive;
+  const capacity=(stage.reinforcementCap||Math.min(6,stage.enemies.length+3))-alive;
   if(capacity<=0)return 0;
   reinforcementWave++;
   const count=Math.min(capacity,Math.min(3,1+Math.floor((reinforcementWave-1)/2)));

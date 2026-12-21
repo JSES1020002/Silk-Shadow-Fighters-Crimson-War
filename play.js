@@ -73,18 +73,20 @@ const stages = [
     ]
   },
   {
-    name:'02｜幽暗洞窟', biome:'cavern', objective:'依照回聲提示啟動三枚晶石',reinforcementInterval:36,
+    name:'02｜幽暗洞窟', biome:'cavern', objective:'依照回聲提示啟動三枚晶石',reinforcementInterval:36,reinforcementCap:4,
     sequence:[0,2,1], sequenceHint:'石鐘 → 回聲柱 → 月鏡',
     platforms:[{x:170,y:515,w:175},{x:430,y:482,w:175},{x:690,y:510,w:175},{x:950,y:478,w:170}],
     hazards:[{x:360,w:80},{x:620,w:76},{x:900,w:76}],
     nodes:[{x:255,label:'石鐘',platform:0},{x:775,label:'月鏡',platform:2},{x:520,label:'回聲柱',platform:1}],
     enemies:[
       {x:560,w:62,h:100,health:115,name:'洞窟掘行獸',form:'caveDigger',skill:'burrowDash'},
+      {x:850,w:60,h:98,health:92,name:'回聲幼靈',form:'echoWraith',skill:'echoPulse'},
+      {x:1290,w:58,h:94,health:82,name:'晶穴蛛兵',form:'rootSpider',skill:'webShot'},
       {x:1110,w:88,h:132,health:320,name:'深淵回聲',form:'echoWraith',skill:'echoPulse',boss:true}
     ]
   },
   {
-    name:'03｜失落王城', biome:'city', objective:'穿越尖刺庭院，依序解除王城封印',reinforcementInterval:32,
+    name:'03｜失落王城', biome:'city', objective:'穿越尖刺庭院，依序解除王城封印',reinforcementInterval:32,reinforcementCap:5,
     sequence:[2,0,1], sequenceHint:'東側印記 → 西側印記 → 中央印記',
     platforms:[{x:175,y:515,w:180},{x:455,y:480,w:180},{x:760,y:505,w:180},{x:1010,y:475,w:150}],
     hazards:[{x:370,w:92},{x:665,w:82},{x:955,w:80}],
@@ -92,17 +94,21 @@ const stages = [
     enemies:[
       {x:600,w:62,h:102,health:125,name:'王城禁衛',form:'silkKnight',skill:'spearWave'},
       {x:900,w:60,h:98,health:100,name:'緋紅侍從',form:'maskedPage',skill:'sealDart'},
+      {x:320,w:58,h:96,health:98,name:'王城影衛',form:'silkKnight',skill:'spearWave'},
       {x:1110,w:88,h:138,health:360,name:'王城絲傀',form:'royalPuppet',skill:'bladeFan',boss:true}
     ]
   },
   {
-    name:'04｜緋紅深淵', biome:'abyss', objective:'連結祭壇順序，直面緋紅之王',reinforcementInterval:29,
+    name:'04｜緋紅深淵', biome:'abyss', objective:'連結祭壇順序，直面緋紅之王',reinforcementInterval:29,reinforcementCap:4,
     sequence:[1,0,2], sequenceHint:'裂隙祭壇 → 月蝕祭壇 → 王座祭壇',
     platforms:[{x:165,y:510,w:180},{x:440,y:478,w:175},{x:720,y:510,w:180},{x:980,y:475,w:175}],
     hazards:[{x:350,w:84},{x:625,w:82},{x:910,w:82}],
     nodes:[{x:250,label:'月蝕祭壇',platform:0},{x:805,label:'裂隙祭壇',platform:2},{x:1065,label:'王座祭壇',platform:3}],
     enemies:[
       {x:640,w:68,h:108,health:150,name:'深淵裂爪',form:'riftClaw',skill:'riftLeap'},
+      {x:370,w:62,h:102,health:116,name:'深淵影衛',form:'silkKnight',skill:'spearWave'},
+      {x:900,w:60,h:98,health:108,name:'裂隙幼靈',form:'echoWraith',skill:'echoPulse'},
+      {x:1320,w:58,h:96,health:112,name:'血誓侍從',form:'maskedPage',skill:'sealDart'},
       {x:1110,w:96,h:145,health:480,name:'緋紅之王',form:'crimsonKing',skill:'bloodPulse',boss:true}
     ]
   }
@@ -504,7 +510,7 @@ function updateReinforcements(dt){
   const templates=stage.enemies.filter(enemy=>!enemy.boss);
   enemies=enemies.filter(enemy=>enemy.active||(enemy.boss&&enemy.health>0));
   const activeMinions=aliveEnemies().filter(enemy=>!enemy.boss).length;
-  const minionLimit=Math.min(6,templates.length+3);
+  const minionLimit=stage.reinforcementCap||Math.min(6,templates.length+3);
   const availableSlots=minionLimit-activeMinions;
   reinforcementTimer=stage.reinforcementInterval;
   if(availableSlots<=0){
